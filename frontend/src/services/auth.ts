@@ -25,20 +25,20 @@ function account(value: unknown): SessionUser {
 }
 export function createAuthClient(fetchImpl?: typeof fetch) {
   const api = createApiClient(fetchImpl);
-  const session = async () => account(await readJson(await api.request("/api/v1/auth/me/")));
+  const session = async () => account(readJson(await api.request("/auth/me/")));
   return {
     session,
     async me() {
-      return staff(await readJson(await api.request("/api/v1/auth/me/")));
+      return staff(readJson(await api.request("/auth/me/")));
     },
     async login(username: string, password: string) {
-      await api.write("/api/v1/auth/login/", "POST", { username, password });
+      await api.write("/auth/login/", "POST", { username, password });
       notifySessionChanged();
       // Only the server session check decides where this account may go.
       return session();
     },
     async logout() {
-      await api.write("/api/v1/auth/logout/", "POST");
+      await api.write("/auth/logout/", "POST");
       notifySessionChanged();
     },
   };

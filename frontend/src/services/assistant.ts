@@ -35,7 +35,7 @@ export interface Turn {
   echo?: string;
 }
 
-const URL = "/api/v1/assistant/messages/";
+const URL = "/assistant/messages/";
 
 const invalid = () => new RepositoryError("invalid_response", "No pudimos leer la respuesta del asistente.");
 const text = (value: unknown) => (typeof value === "string" ? value : "");
