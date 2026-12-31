@@ -52,6 +52,28 @@ class AsvsControlTestCase(TestCase):
         )
 
 
+class AccountEnumerationTests(AsvsControlTestCase):  # Checklist row 20
+    def test_login_never_tells_which_accounts_exist(self):
+        get_user_model().objects.create_user("former", password=self.credential, is_active=False)
+        attempts = {
+            "wrong password": ("operator", "not-the-password"),
+            "no such account": ("nobody", self.credential),
+            "account turned off": ("former", self.credential),
+        }
+        client, answers = Client(), {}
+        for name, (username, password) in attempts.items():
+            response = client.post(
+                API_LOGIN_URL,
+                {"username": username, "password": password},
+                content_type="application/json",
+            )
+            answers[name] = (response.status_code, response.json())
+            self.assertNotIn("sessionid", response.cookies)
+
+        self.assertEqual(answers["wrong password"][0], 403)
+        self.assertEqual(len({str(answer) for answer in answers.values()}), 1, answers)
+
+
 class SqlInjectionTests(AsvsControlTestCase):  # Checklist row 1
     def setUp(self):
         super().setUp()
