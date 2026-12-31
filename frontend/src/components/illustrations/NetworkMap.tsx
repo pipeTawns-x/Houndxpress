@@ -38,7 +38,7 @@ export function NetworkMap({ className, activeId = null }: { className?: string;
         >
           <title id={titleId}>Mapa de la red de Hound Express</title>
           <desc id={descId}>
-            Diez ciudades unidas por rutas: los hubs de Laredo y Miami, cuatro ciudades de México y cuatro de
+            Diez de las ciudades de la red, unidas por rutas: los hubs de Laredo y Miami, cuatro ciudades de México y cuatro de
             Sudamérica.
           </desc>
           <defs>
@@ -90,13 +90,27 @@ export function NetworkMap({ className, activeId = null }: { className?: string;
               </g>
             );
           })}
-          {NETWORK_NODES.map(node => {
+          {NETWORK_NODES.map((node) => {
             const point = points.get(node.id);
             if (!point || node.label === null) return null;
-            return <text key={`label-${node.id}`} x={point.x} y={point.y} dx={node.side === "left" ? -12 : node.side === "right" ? 12 : 0} dy={node.side === "top" ? -20 : 4} textAnchor={node.side === "left" ? "end" : node.side === "right" ? "start" : "middle"} aria-hidden="true" className={bem("network-map__city", { minor: node.minor })}>{node.label}</text>;
+            const left = node.side === "left";
+            const right = node.side === "right";
+            return (
+              <text
+                key={`label-${node.id}`}
+                x={point.x}
+                y={point.y}
+                dx={left ? -12 : right ? 12 : 0}
+                dy={node.side === "top" ? -20 : 4}
+                textAnchor={left ? "end" : right ? "start" : "middle"}
+                aria-hidden="true"
+                className={bem("network-map__city", { minor: node.minor })}
+              >
+                {node.label}
+              </text>
+            );
           })}
         </svg>
-
       </div>
 
       <figcaption className="network-map__caption">
