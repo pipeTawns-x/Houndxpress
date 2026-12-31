@@ -1,5 +1,6 @@
 """Campos explícitos: los identificadores internos nunca salen por la API."""
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -26,6 +27,16 @@ class GuideDataSerializer(serializers.Serializer):
         source="service_level",
         choices=ServiceLevel.choices,
         required=False,
+    )
+    description = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    # Solo una cuenta activa que no sea del personal puede ser dueña de un pedido.
+    customer = serializers.SlugRelatedField(
+        slug_field="username",
+        queryset=get_user_model().objects.filter(
+            is_active=True, is_staff=False, is_superuser=False
+        ),
+        required=False,
+        allow_null=True,
     )
 
 
@@ -71,6 +82,8 @@ class GuideSerializer(serializers.Serializer):
     origin = serializers.CharField()
     destination = serializers.CharField()
     recipient = serializers.CharField()
+    customer = serializers.CharField(source="customer.username", default=None)
+    description = serializers.CharField()
     serviceLevel = serializers.CharField(source="service_level")
     currentStatus = serializers.CharField(source="current_stage")
     isArchived = serializers.BooleanField(source="is_archived")

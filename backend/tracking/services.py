@@ -30,13 +30,15 @@ def list_guides(*, search="", archived=False):
         queryset = queryset.filter(
             Q(tracking_number__icontains=search) | Q(destination__icontains=search)
         )
-    return queryset.prefetch_related(history_prefetch())
+    return queryset.select_related("customer").prefetch_related(history_prefetch())
 
 
 def get_guide(number, *, lock=False):
     queryset = Guide.objects.all()
     queryset = (
-        queryset.select_for_update() if lock else queryset.prefetch_related(history_prefetch())
+        queryset.select_for_update()
+        if lock
+        else queryset.select_related("customer").prefetch_related(history_prefetch())
     )
     try:
         return queryset.get(tracking_number=TrackingNumber(number))
