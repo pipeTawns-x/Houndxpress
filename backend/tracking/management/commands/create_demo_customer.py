@@ -19,12 +19,14 @@ PASSWORD_VARIABLE = "HOUND_DEMO_PASSWORD"
 MIAMI, LAREDO, NUEVO_LAREDO = "Miami, Florida", "Laredo, Texas", "Nuevo Laredo, Tamaulipas"
 MONTERREY, MEXICO = "Monterrey, Nuevo León", "Ciudad de México"
 
-# Usuario → (número, producto, origen, destino, ubicaciones por etapa, días del último movimiento).
+# Los envíos son simulados, pero siguen la operación publicada de Hound Express: los tipos de
+# carga que transporta y sus hubs (frontend/src/content/services.ts y coverage.ts).
+# Usuario → (número, carga, origen, destino, ubicaciones por etapa, días del último movimiento).
 CUSTOMERS = {
     "cliente.demo": [
         (
             "2190000000000011",
-            "Audífonos inalámbricos",
+            "Carga perecedera",
             MIAMI,
             MONTERREY,
             [MIAMI, MIAMI, LAREDO, NUEVO_LAREDO, MONTERREY],
@@ -32,7 +34,7 @@ CUSTOMERS = {
         ),
         (
             "2190000000000012",
-            "Cafetera de goteo",
+            "Carga general",
             LAREDO,
             MEXICO,
             [LAREDO, LAREDO, LAREDO, NUEVO_LAREDO, MEXICO],
@@ -40,7 +42,7 @@ CUSTOMERS = {
         ),
         (
             "2190000000000013",
-            "Tenis para correr",
+            "Paquete de ecommerce",
             LAREDO,
             MONTERREY,
             [LAREDO, LAREDO, LAREDO, NUEVO_LAREDO],
@@ -48,9 +50,37 @@ CUSTOMERS = {
         ),
     ],
     "cliente.demo2": [
-        ("2190000000000021", "Mochila de viaje", MIAMI, MEXICO, [MIAMI, MIAMI, LAREDO], 6),
+        ("2190000000000021", "Carga general", MIAMI, MEXICO, [MIAMI, MIAMI, LAREDO], 6),
     ],
 }
+
+
+def create_guide(customer, number, product, origin, destination, locations, moved_days_ago):
+    """Crea la guía con su historial; si ya existe y es de ``customer``, la deja como está."""
+    guide, created = Guide.objects.get_or_create(
+        tracking_number=number,
+        defaults={
+            "origin": origin,
+            "destination": destination,
+            "recipient": "Destinatario de demostración",
+            "description": product,
+            "customer": customer,
+        },
+    )
+    if not created:
+        if guide.customer_id != customer.pk:
+            raise CommandError(f"La guía {number} ya existe y no es de {customer.username}.")
+        return
+    last_move = timezone.now() - timedelta(days=moved_days_ago)
+    # El servidor siempre fecha el historial con la hora actual. Estos datos necesitan días
+    # pasados, así que usan la ruta de confianza que describe tracking/models.py.
+    history = QuerySet(StatusHistory)
+    for step, (stage, location) in enumerate(zip(Stage.values, locations, strict=False)):
+        row = StatusHistory.objects.create(guide=guide, stage=stage, location=location)
+        moved_at = last_move - timedelta(days=len(locations) - 1 - step)
+        history.filter(pk=row.pk).update(timestamp=moved_at)
+        if step == 0:
+            Guide.objects.filter(pk=guide.pk).update(created_at=moved_at)
 
 
 class Command(BaseCommand):
@@ -68,7 +98,7 @@ class Command(BaseCommand):
             for username, orders in CUSTOMERS.items():
                 customer = self._customer(username, password)
                 for order in orders:
-                    self._guide(customer, *order)
+                    create_guide(customer, *order)
         for username, orders in CUSTOMERS.items():
             self.stdout.write(f"Cliente listo: {username}. Guías: {len(orders)}")
 
@@ -92,29 +122,3 @@ class Command(BaseCommand):
         user.set_password(password)
         user.save()
         return user
-
-    def _guide(self, customer, number, product, origin, destination, locations, moved_days_ago):
-        guide, created = Guide.objects.get_or_create(
-            tracking_number=number,
-            defaults={
-                "origin": origin,
-                "destination": destination,
-                "recipient": "Destinatario de demostración",
-                "description": product,
-                "customer": customer,
-            },
-        )
-        if not created:
-            if guide.customer_id != customer.pk:
-                raise CommandError(f"La guía {number} ya existe y no es de {customer.username}.")
-            return
-        last_move = timezone.now() - timedelta(days=moved_days_ago)
-        # El servidor siempre fecha el historial con la hora actual. Estos datos necesitan días
-        # pasados, así que usan la ruta de confianza que describe tracking/models.py.
-        history = QuerySet(StatusHistory)
-        for step, (stage, location) in enumerate(zip(Stage.values, locations, strict=False)):
-            row = StatusHistory.objects.create(guide=guide, stage=stage, location=location)
-            moved_at = last_move - timedelta(days=len(locations) - 1 - step)
-            history.filter(pk=row.pk).update(timestamp=moved_at)
-            if step == 0:
-                Guide.objects.filter(pk=guide.pk).update(created_at=moved_at)
