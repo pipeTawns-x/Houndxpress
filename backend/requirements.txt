@@ -2,7 +2,7 @@
 #    uv export --frozen --no-hashes --no-dev --no-emit-project -o requirements.txt
 asgiref==3.12.1
     # via django
-django==5.2.18
+django==5.2.20
     # via
     #   djangorestframework
     #   houndxpress-backend
@@ -10,7 +10,7 @@ djangorestframework==3.18.3
     # via houndxpress-backend
 python-dotenv==1.2.3
     # via houndxpress-backend
-sqlparse==0.6.0
+sqlparse==0.6.1
     # via django
 typing-extensions==4.16.0 ; python_full_version < '3.11'
     # via asgiref
