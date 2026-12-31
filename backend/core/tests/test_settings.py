@@ -112,3 +112,26 @@ class SettingsBootTests(SimpleTestCase):
         result = boot("manage.py", "check", "--deploy", "--fail-level", "WARNING", **PRODUCTION_ENV)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("System check identified no issues", result.stdout)
+
+    def test_the_origin_of_the_status_pages_is_https_or_this_machine(self):
+        probe = (
+            "import django; django.setup(); from django.conf import settings as s; "
+            "print(repr(s.TRACKING_ORIGIN))"
+        )
+        for value in ("https://hound.example", "http://127.0.0.1:8017"):
+            result = boot("-c", probe, HOUND_TRACKING_ORIGIN=value)
+            self.assertEqual(result.stdout.strip(), repr(value), result.stderr)
+        self.assertEqual(boot("-c", probe, **PRODUCTION_ENV).stdout.strip(), "''")
+        for value in (
+            "http://hound.example",
+            "https://hound.example/x",
+            "https://user@hound.example",
+            "file:///etc",
+            "https://",
+            "https://hound.example:port",
+            "http://127.0.0.1.evil.example",
+        ):
+            with self.subTest(value=value):
+                result = boot("-c", probe, HOUND_TRACKING_ORIGIN=value)
+                self.assertIn("HOUND_TRACKING_ORIGIN", result.stderr)
+                self.assertNotEqual(result.returncode, 0)

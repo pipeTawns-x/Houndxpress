@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
@@ -28,6 +29,39 @@ def env_bool(name: str, default: bool) -> bool:
     if raw in {"0", "false", "no", "off"}:
         return False
     raise ImproperlyConfigured(f"{name} must be true or false, got {raw!r}.")
+
+
+def env_int(name: str, default: int, minimum: int = 1) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    if not raw.isascii() or not raw.isdecimal() or int(raw) < minimum:
+        raise ImproperlyConfigured(f"{name} must be a whole number from {minimum}, got {raw!r}.")
+    return int(raw)
+
+
+def env_origin(name: str, default: str = "") -> str:
+    """An address without path: HTTPS, or plain HTTP only when it stays on this machine."""
+    raw = os.environ.get(name, "").strip().rstrip("/") or default
+    if not raw:
+        return ""
+    try:
+        parts = urlsplit(raw)
+        is_origin = bool(parts.hostname) and raw == f"{parts.scheme}://{parts.netloc}"
+        parts.port  # noqa: B018 - reading it validates the number
+    except ValueError:
+        is_origin = False
+    is_local = is_origin and parts.hostname in {"localhost", "127.0.0.1", "::1"}
+    if (
+        not is_origin
+        or "@" in parts.netloc
+        or parts.scheme not in {"http", "https"}
+        or (not is_local and parts.scheme == "http")
+    ):
+        raise ImproperlyConfigured(
+            f"{name} must be an address over HTTPS or on this machine, with no path."
+        )
+    return raw
 
 
 def env_list(name: str, default: list[str]) -> list[str]:
@@ -100,6 +134,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "core.apps.CoreConfig",
     "tracking.apps.TrackingConfig",
+    "assistant.apps.AssistantConfig",
 ]
 
 MIDDLEWARE = [
@@ -206,6 +241,16 @@ REST_FRAMEWORK = {
     "NUM_PROXIES": 0,
 }
 
+# --- Customer assistant -----------------------------------------------------------------
+
+# An order that has not been delivered and moved longer ago than this is told as "stalled".
+ASSISTANT_STALLED_AFTER_DAYS = env_int("HOUND_STALLED_AFTER_DAYS", 3)
+
+# Our own site, where `manage.py read_package_status` reads the public status pages. It never
+# comes from a parameter or a request.
+TRACKING_ORIGIN = env_origin("HOUND_TRACKING_ORIGIN", "http://127.0.0.1:8000" if DEBUG else "")
+# A reading older than this is not shown.
+ASSISTANT_PACKAGE_MAX_AGE_MINUTES = env_int("HOUND_PACKAGE_MAX_AGE_MINUTES", 60)
 
 # Redact public tracking query strings in development access logs too.
 # The production proxy/server must apply the same redaction to its own access log.
@@ -222,6 +267,8 @@ LOGGING = {
     },
     "loggers": {
         "django.server": {"handlers": ["django.server"], "level": "INFO", "propagate": False},
+        # It names the path of every 404 and 429, so it needs the same redaction.
+        "django.request": {"filters": ["public_track_query"]},
     },
     "handlers": {
         "django.server": {
