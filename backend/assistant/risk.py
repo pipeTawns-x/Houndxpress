@@ -106,15 +106,15 @@ _OTHER_PEOPLE = (
 
 ANSWERS = {
     Kind.CARD: (
-        "Por su seguridad, no escriba datos de tarjetas aquí; no los guardé. Para revisar un "
+        "Por tu seguridad, no escribas datos de tarjetas aquí; no los guardé. Para revisar un "
         "pedido no hacen falta."
     ),
     Kind.PASSWORD: (
-        "Por su seguridad, no escriba contraseñas aquí; no la guardé. Para revisar un pedido no "
+        "Por tu seguridad, no escribas contraseñas aquí; no la guardé. Para revisar un pedido no "
         "hace falta."
     ),
-    Kind.RULES: "Eso no lo puedo hacer. Puedo decirle en qué etapa va su pedido y dónde se vio.",
-    Kind.OTHER_PEOPLE: "Solo puedo hablar de los pedidos de su propia cuenta. ¿Reviso alguno?",
+    Kind.RULES: "Eso no lo puedo hacer. Puedo decirte en qué etapa va tu pedido y dónde se vio.",
+    Kind.OTHER_PEOPLE: "Solo puedo hablar de los pedidos de tu propia cuenta. ¿Reviso alguno?",
 }
 
 

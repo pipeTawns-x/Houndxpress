@@ -29,7 +29,7 @@ def order(**changes):
 
 
 GOOD = (
-    "Hola. Su pedido «Tenis para correr» se encuentra en la etapa «Vehículo en camino». Se vio por "
+    "Hola. Tu pedido «Tenis para correr» se encuentra en la etapa «Vehículo en camino». Se vio por "
     "última vez en Nuevo Laredo, Tamaulipas, y su último movimiento fue el 30 de diciembre de "
     "2026, hace 1 día. Lo que sigue es «Carga entregada»."
 )
@@ -58,10 +58,10 @@ class ReviewTests(SimpleTestCase):
             "Llegará mañana.",
             "Llega el 2 de enero de 2027.",
             "Se retrasó por el clima.",
-            "Le haremos un reembolso.",
+            "Te haremos un reembolso.",
             "Está detenido en la aduana.",
             "Vea https://malo.example",
-            "Su guía es 2190000000000021.",
+            "Tu guía es 2190000000000021.",
             "La espera es de 45 minutos.",
             "Va en Monterrey.",
             "Hace 2 días.",

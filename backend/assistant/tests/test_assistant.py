@@ -63,7 +63,7 @@ class AnswerTests(AssistantCase):
         answer = self.ask("¿Qué pasó con mi pedido? No he tenido información")
         self.assertEqual(self.numbers(answer), [MINE])
         for said in (
-            "De sus 3 pedidos, 2 ya se entregaron y falta uno.",
+            "De tus 3 pedidos, 2 ya se entregaron y falta uno.",
             "«Tenis para correr»",
             "«Vehículo en camino»",
             "Nuevo Laredo, Tamaulipas",
@@ -107,7 +107,7 @@ class AnswerTests(AssistantCase):
             make_guide(self.ana, f"219000000000010{index}", description=f"Lámpara {index}")
         answer = self.ask("¿qué me falta?")
         self.assertEqual(len(answer["guides"]), services.ORDERS_SHOWN)
-        self.assertIn("Le faltan 7 de sus 9 pedidos:", answer["reply"])
+        self.assertIn("Te faltan 7 de tus 9 pedidos:", answer["reply"])
         self.assertIn("Y 2 más", answer["reply"])
 
     def test_small_talk_and_other_subjects_bring_no_order(self):
@@ -142,7 +142,7 @@ class BorderInTheAnswerTests(AssistantCase):
         self.assertEqual(
             set(answer["borderWait"]), {"port", "crossing", "lane", "minutes", "readAt", "source"}
         )
-        self.assertIn("No es información de su pedido.", answer["reply"])
+        self.assertIn("No es información de tu pedido.", answer["reply"])
         self.assertIsNone(self.ask("estado de mi pedido")["borderWait"])
         self.assertIsNone(self.ask("¿dónde quedó la cafetera?")["borderWait"])
 

@@ -17,8 +17,8 @@ MAX_LENGTH = 600
 # None of these says when, why, where to or that something will happen.
 _JOINING = frozenset(
     words(
-        "hola claro mire le les su sus tu tus el la los las lo un una de del en y que es esta se "
-        "ha ya por con fue como cuenta informo comento sobre respecto pedido paquete producto "
+        "hola claro mira te le les su sus tu tus el la los las lo un una de del en y que es esta "
+        "se ha ya por con fue como cuenta informo comento sobre respecto pedido paquete producto "
         "etapa ubicacion lugar movimiento ultimo ultima vez encuentra actualmente momento ahora "
         "registrada registrado registro conocida siguiente paso vio desde"
     )

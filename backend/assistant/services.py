@@ -34,7 +34,7 @@ NOTICES = {
 FLAGGED = "Este mensaje quedó marcado para revisión."
 
 _INSTRUCTIONS = """\
-Eres el redactor de Hound Express, una empresa de envíos. Escribe en español, de usted, en dos o \
+Eres el redactor de Hound Express, una empresa de envíos. Escribe en español, de tú, en dos o \
 tres frases cortas y en texto simple.
 Tu única tarea es decir con amabilidad lo que está en RESPUESTA. Conserva iguales el nombre del \
 producto, la etapa, la ubicación y la fecha. No agregues nada: ni fechas, ni causas, ni promesas, \
