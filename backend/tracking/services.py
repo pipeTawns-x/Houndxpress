@@ -70,25 +70,38 @@ def create_guide(data, user):
     return get_guide(number)
 
 
-def advance_guide(number, data, user):
+def _stage_rejection(guide, stage):
+    """El motivo por el que la guía no puede quedar en ``stage``, o ``None``."""
+    current_index = Stage.values.index(guide.current_stage)
+    requested_index = Stage.values.index(stage)
+    if guide.is_archived:
+        return "archived"
+    if not guide.status_history.exists():
+        return MISSING_HISTORY
+    if stage == guide.current_stage:
+        return None
+    if guide.current_stage == Stage.CARGO_DELIVERED:
+        return "delivered"
+    if requested_index < current_index:
+        return "backwards"
+    if requested_index != current_index + 1:
+        return "skip"
+    return None
+
+
+def update_guide(number, data, user):
+    """Avanza la etapa, corrige los datos o hace ambas cosas; si algo se rechaza, no aplica nada."""
+    changes = dict(data)
+    stage = changes.pop("stage", None)
+    location = changes.pop("location", "")
     rejection = None
     with transaction.atomic():
         guide = get_guide(number, lock=True)
-        stage = data["stage"]
-        current_index = Stage.values.index(guide.current_stage)
-        requested_index = Stage.values.index(stage)
-        if guide.is_archived:
-            rejection = "archived"
-        elif not guide.status_history.exists():
-            rejection = MISSING_HISTORY
-        elif stage == guide.current_stage:
-            return get_guide(number)
-        elif guide.current_stage == Stage.CARGO_DELIVERED:
-            rejection = "delivered"
-        elif requested_index < current_index:
-            rejection = "backwards"
-        elif requested_index != current_index + 1:
-            rejection = "skip"
+        if stage is None:
+            if guide.is_archived:
+                raise Conflict("archived", guide.current_stage)
+        else:
+            rejection = _stage_rejection(guide, stage)
         if rejection:
             if rejection != MISSING_HISTORY:
                 StageTransitionAttempt.objects.create(
@@ -107,13 +120,18 @@ def advance_guide(number, data, user):
                 rejection,
             )
         else:
-            StatusHistory.objects.create(
-                guide=guide,
-                stage=stage,
-                location=data.get("location", ""),
-                updated_by=user,
-                department=user.department,
-            )
+            if stage is not None and stage != guide.current_stage:
+                StatusHistory.objects.create(
+                    guide=guide,
+                    stage=stage,
+                    location=location,
+                    updated_by=user,
+                    department=user.department,
+                )
+            if changes:
+                for field, value in changes.items():
+                    setattr(guide, field, value)
+                guide.save(update_fields=[*changes, "updated_at"])
     # El rechazo se lanza después de confirmar su auditoría.
     if rejection:
         raise Conflict("invalid_transition", guide.current_stage)

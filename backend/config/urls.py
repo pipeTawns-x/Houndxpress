@@ -11,7 +11,7 @@ urlpatterns = [
     # Must precede admin.site.urls, which serves this same path with no limit.
     path("admin/login/", throttled_admin_login),
     path("admin/", admin.site.urls),
-    path("", include("tracking.api.urls")),
+    path("api/", include("tracking.api.urls")),
     path("api/v1/auth/", include("accounts.api.urls")),
     path("api/v1/", include("core.urls")),
 ]

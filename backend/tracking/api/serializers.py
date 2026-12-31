@@ -16,21 +16,37 @@ class TrackingNumberField(serializers.CharField):
             raise serializers.ValidationError(exc.messages) from exc
 
 
-class CreateGuideSerializer(serializers.Serializer):
-    trackingNumber = TrackingNumberField(source="tracking_number", max_length=22)
+class GuideDataSerializer(serializers.Serializer):
+    """Los datos de la guía que escribe el personal; el alta y la corrección los comparten."""
+
     origin = serializers.CharField(max_length=100)
     destination = serializers.CharField(max_length=100)
     recipient = serializers.CharField(max_length=255)
     serviceLevel = serializers.ChoiceField(
         source="service_level",
         choices=ServiceLevel.choices,
-        default=ServiceLevel.STANDARD,
+        required=False,
     )
+
+
+class CreateGuideSerializer(GuideDataSerializer):
+    trackingNumber = TrackingNumberField(source="tracking_number", max_length=22)
 
 
 class AdvanceGuideSerializer(serializers.Serializer):
     stage = serializers.ChoiceField(choices=Stage.choices)
     location = serializers.ChoiceField(choices=ALLOWED_LOCATIONS, required=False, allow_blank=True)
+
+
+class UpdateGuideSerializer(GuideDataSerializer, AdvanceGuideSerializer):
+    """Etapa, datos o ambos; se usa con ``partial=True`` porque ningún campo es obligatorio."""
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("No hay ningún campo que actualizar.")
+        if "location" in attrs and "stage" not in attrs:
+            raise serializers.ValidationError("La ubicación acompaña a una etapa.")
+        return attrs
 
 
 class PublicHistorySerializer(serializers.Serializer):
