@@ -12,6 +12,7 @@ import { authClient } from "../services/auth.ts";
 import { RepositoryError } from "../services/guideRepository.ts";
 import { myGuidesClient } from "../services/myGuides.ts";
 import type { MyGuide } from "../services/myGuides.ts";
+import { onSessionChanged } from "../services/sessionEvents.ts";
 
 type State = { kind: "loading" } | { kind: "ready"; guides: MyGuide[] } | { kind: "error"; message: string };
 
@@ -44,6 +45,16 @@ export default function MyShipments() {
       active = false;
     };
   }, [attempt, navigate]);
+
+  // Los envíos en pantalla son de quien entró antes: se quitan antes de volver a pedirlos.
+  useEffect(
+    () =>
+      onSessionChanged(() => {
+        setState({ kind: "loading" });
+        setAttempt((value) => value + 1);
+      }),
+    [],
+  );
 
   const signOut = useCallback(async () => {
     try {

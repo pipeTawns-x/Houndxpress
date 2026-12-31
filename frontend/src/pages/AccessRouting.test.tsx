@@ -42,6 +42,7 @@ it.each([
   [false, "https://evil.example/x", "/mis-envios"],
   [false, "/\\evil.example", "/mis-envios"],
   [true, "/panel/../mis-envios", "/panel"],
+  [true, "/\t/evil.com", "/panel"],
 ])("sends staff=%s with return %j to %s", async (isStaff, from, expected) => {
   await signIn(isStaff, from);
   expect(await screen.findByText(`en ${expected}`)).toBeInTheDocument();

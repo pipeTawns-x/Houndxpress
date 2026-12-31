@@ -14,7 +14,7 @@ function returnPath(from: unknown, isStaff: boolean): string {
   const fallback = isStaff ? "/panel" : "/mis-envios";
   const path =
     typeof from === "object" && from !== null && "pathname" in from ? from.pathname : from;
-  if (typeof path !== "string" || !/^\/(?![/\\])/.test(path) || /\\|\.\.|%/.test(path)) return fallback;
+  if (typeof path !== "string" || !/^\/(?![/\\])/.test(path) || /\\|\.\.|%|\s/.test(path)) return fallback;
   if (/^\/(?:acceso)?(?:\/|$|\?)/.test(path) || (!isStaff && /^\/panel(?:\/|$|\?)/.test(path))) return fallback;
   return path;
 }
