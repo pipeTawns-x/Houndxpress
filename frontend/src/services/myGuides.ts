@@ -11,7 +11,7 @@ export function createMyGuidesClient(fetchImpl?: typeof fetch) {
   const api = createApiClient(fetchImpl);
   return {
     async list(): Promise<MyGuide[]> {
-      const body = await readJson(await api.request("/api/v1/me/guides/"));
+      const body = readJson(await api.request("/me/guides/"));
       if (!record(body) || !Array.isArray(body.results)) {
         throw new RepositoryError("invalid_response", "No pudimos leer tus envíos.");
       }

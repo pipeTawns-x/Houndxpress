@@ -1,6 +1,10 @@
+import { API_URL, createApiClient } from "./apiClient.ts";
+
+const api = createApiClient();
+
 export type ApiHealth = "online" | "offline";
 
-export const HEALTH_ENDPOINT = "/api/v1/health/";
+export const HEALTH_ENDPOINT = `${API_URL}/health/`;
 export const HEALTH_TIMEOUT_MS = 4000;
 
 export interface HealthOptions {
@@ -27,12 +31,7 @@ export async function getApiHealth(options: HealthOptions = {}): Promise<ApiHeal
   signal?.addEventListener("abort", abortFromOutside, { once: true });
 
   try {
-    const response = await fetch(HEALTH_ENDPOINT, {
-      signal: controller.signal,
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) return "offline";
-    const body = (await response.json()) as unknown;
+    const { data: body } = await api.request("/health/", { signal: controller.signal });
     if (
       typeof body === "object" &&
       body !== null &&
