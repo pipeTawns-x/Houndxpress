@@ -1,0 +1,332 @@
+// Portadas de las páginas interiores y la interacción de cada una.
+
+@use "../abstracts" as *;
+
+$-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+.page-hero {
+  @include on-dark;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: max(30rem, 70svh);
+  background: $color-navy-950;
+  color: $color-white;
+
+  &__media {
+    @include cover;
+    z-index: -1;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &::after {
+      content: "";
+      @include cover;
+      background: linear-gradient(0deg, with-alpha($color-navy-950, 0.95) 8%, with-alpha($color-navy-950, 0.55) 60%, with-alpha($color-navy-950, 0.7) 100%);
+    }
+  }
+
+  &__inner {
+    display: grid;
+    gap: space(8);
+    padding-block: space(28) space(10);
+  }
+
+  &__copy {
+    display: grid;
+    gap: space(4);
+    max-width: 48rem;
+  }
+
+  h1 {
+    color: $color-white;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  &__lead {
+    max-width: 40rem;
+    color: $color-navy-300;
+    font-size: 1.125rem;
+  }
+
+  &--center &__inner {
+    justify-items: center;
+    text-align: center;
+  }
+
+  &--center &__copy {
+    justify-items: center;
+  }
+
+  // Imagen a la derecha, recortada en diagonal; el texto queda sobre marino limpio.
+  &--split {
+    align-items: stretch;
+  }
+
+  &--split &__media {
+    position: static;
+    display: none;
+  }
+
+  @include down(lg) {
+    &--split &__media {
+      @include cover;
+      display: block;
+    }
+  }
+
+  @include up(lg) {
+    &--split &__media {
+      position: absolute;
+      inset: 0 0 0 56%;
+      display: block;
+      clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+
+      &::after {
+        background: linear-gradient(0deg, with-alpha($color-navy-950, 0.6), transparent 60%);
+      }
+    }
+
+    &--split &__inner {
+      align-content: end;
+    }
+
+    &--split h1 {
+      font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    }
+
+    &--split &__copy {
+      max-width: 37rem;
+    }
+  }
+
+  &__card {
+    @include on-light;
+    width: min(100%, 38rem);
+    padding: space(5);
+    border-radius: 1.25rem;
+    background: $color-white;
+    color: $color-ink;
+    text-align: left;
+    box-shadow: $shadow-lift;
+
+    label {
+      color: $color-navy-800;
+    }
+
+    p {
+      color: $color-muted;
+    }
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: space(6) space(10);
+    padding-top: space(6);
+    border-top: 1px solid with-alpha($color-white, 0.2);
+
+    @include up(md) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    div {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    dt {
+      color: $color-navy-300;
+      font-size: 0.875rem;
+    }
+
+    dd {
+      font-family: $font-display;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: $font-weight-extrabold;
+      color: $color-aqua-400;
+    }
+  }
+
+  &__subjects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+
+    button {
+      min-height: 44px;
+      padding: space(2) space(4);
+      border: 1px solid with-alpha($color-white, 0.35);
+      border-radius: $radius-full;
+      background: with-alpha($color-navy-950, 0.7);
+      color: $color-white;
+      font-weight: $font-weight-semibold;
+      cursor: pointer;
+      @include transition((background-color, color, transform), 160ms, $ease-out);
+
+      &:active {
+        transform: scale(0.97);
+      }
+
+      &[aria-pressed="true"] {
+        border-color: $color-aqua-500;
+        background: $color-aqua-500;
+        color: $color-navy-950;
+      }
+    }
+  }
+}
+
+@include motion-safe {
+  .page-hero__media img {
+    animation: hero-settle 1400ms $-expo both;
+  }
+
+  .page-hero__copy h1 {
+    animation: scene-rise 900ms $-expo backwards;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+// --- Índice de servicios ----------------------------------------------------
+
+.chapters {
+  @include down(lg) {
+    position: static !important;
+  }
+
+  position: sticky;
+  top: space(16);
+  z-index: 10;
+  border-bottom: 1px solid $color-line;
+  background: $color-white;
+
+  ul {
+    display: flex;
+    gap: space(2);
+    overflow-x: auto;
+    padding-block: space(2);
+    scrollbar-width: thin;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: space(2);
+    min-height: 44px;
+    padding-inline: space(4);
+    border: 1px solid $color-line;
+    border-radius: $radius-full;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: $font-weight-semibold;
+    color: $color-navy-800;
+    @include transition((background-color, color, transform), 160ms, $ease-out);
+
+    @include hover {
+      background: $color-navy-800;
+      color: $color-white;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+}
+
+// --- Ejes de cultura ---------------------------------------------------------
+
+.axes {
+  display: grid;
+  gap: space(5);
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  &__list {
+    display: grid;
+    gap: space(2);
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: space(3);
+      width: 100%;
+      min-height: 52px;
+      padding: space(3) space(4);
+      border: 1px solid $color-line;
+      border-radius: $radius-2xl;
+      background: $color-white;
+      text-align: left;
+      font-weight: $font-weight-semibold;
+      color: $color-navy-800;
+      cursor: pointer;
+      @include transition((background-color, color, transform), 160ms, $ease-out);
+
+      &:active {
+        transform: scale(0.98);
+      }
+
+      &[aria-pressed="true"] {
+        border-color: $color-navy-950;
+        background: $color-navy-950;
+        color: $color-white;
+      }
+    }
+  }
+
+  &__panel {
+    @include on-dark;
+    display: grid;
+    align-content: end;
+    gap: space(4);
+    min-height: 20rem;
+    padding: space(8);
+    border-radius: 1.25rem;
+    background: $color-navy-950;
+    color: $color-navy-300;
+
+    svg {
+      color: $color-aqua-500;
+    }
+
+    h3 {
+      color: $color-white;
+      font-size: clamp(1.75rem, 3vw, 2.75rem);
+      line-height: 1.1;
+    }
+
+    p {
+      max-width: 34rem;
+      font-size: 1.125rem;
+    }
+  }
+}
+
+@include motion-safe {
+  .axes__panel > * {
+    animation: rise 450ms $-expo backwards;
+  }
+}
+
+.page-hero h1 {
+  font-weight: $font-weight-extrabold;
+}
+
+.axes__panel h3 {
+  font-weight: $font-weight-bold;
+}

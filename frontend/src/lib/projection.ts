@@ -1,5 +1,5 @@
 /** Recuadro geográfico del mapa de red: del norte de México al sur de Sudamérica (grados). */
-export const MAP_BOUNDS = { lonMin: -124, lonMax: -36, latMax: 36, latMin: -40 } as const;
+export const MAP_BOUNDS = { lonMin: -124, lonMax: -32, latMax: 40, latMin: -42 } as const;
 
 const UNITS_PER_DEGREE = 10;
 

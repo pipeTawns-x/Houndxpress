@@ -1,6 +1,8 @@
+import { Link } from "react-router";
 import { Check } from "lucide-react";
 import { ButtonLink } from "../components/ui/ButtonLink.tsx";
-import { Eyebrow, PageHeader, Section } from "../components/ui/Section.tsx";
+import { PageHero } from "../components/ui/PageHero.tsx";
+import { Container, Eyebrow, Section } from "../components/ui/Section.tsx";
 import { SERVICES } from "../content/services.ts";
 import type { Service } from "../content/services.ts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.ts";
@@ -9,7 +11,7 @@ import { bem } from "../lib/bem.ts";
 const PHOTOS = [
   "servicio-customs.webp",
   "servicio-cargo.webp",
-  "servicio-ecommerce.webp",
+  "servicio-inversa.webp",
   "servicio-parcel.webp",
   "servicio-ecommerce.webp",
 ];
@@ -21,7 +23,7 @@ function ServiceVisual({ serviceLevel }: { serviceLevel: Service }) {
         src={`/media/${PHOTOS[index] ?? PHOTOS[0]}`}
         alt={`Imagen ilustrativa de logística para ${serviceLevel.title.toLowerCase()}`}
         width={1344}
-        height={752}
+        height={768}
         loading="lazy"
       />
       <figcaption className="service-visual__caption">{serviceLevel.kicker}</figcaption>
@@ -33,11 +35,26 @@ export default function Services() {
   useDocumentTitle("Servicios de logística para ecommerce");
   return (
     <>
-      <PageHeader
-        eyebrow="Servicios"
+      <PageHero
+        image="cabecera-servicios"
+        layout="base"
         title="Servicios para que tu ecommerce compita en el mundo"
         description="Desarrollamos todas las soluciones logísticas y aduanales que necesitas. Centraliza toda tu operación en nuestro sistema."
       />
+      <nav className="chapters" aria-label="Servicios en esta página">
+        <Container>
+          <ul>
+            {SERVICES.map((service) => (
+              <li key={service.id}>
+                <Link to={`#${service.id}`}>
+                  <service.icon size={18} aria-hidden="true" />
+                  {service.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
 
       {SERVICES.map((serviceLevel, index) => (
         <Section

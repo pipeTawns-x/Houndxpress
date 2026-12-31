@@ -1,7 +1,8 @@
 import { Globe, MapPin } from "lucide-react";
-import { NetworkMap } from "../components/illustrations/NetworkMap.tsx";
+import { NetworkExplorer } from "../components/home/NetworkExplorer.tsx";
 import { ButtonLink } from "../components/ui/ButtonLink.tsx";
-import { PageHeader, Section, SectionHeader } from "../components/ui/Section.tsx";
+import { PageHero } from "../components/ui/PageHero.tsx";
+import { Section, SectionHeader } from "../components/ui/Section.tsx";
 import { COUNTRIES, HUBS } from "../content/coverage.ts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.ts";
 
@@ -9,29 +10,22 @@ export default function Coverage() {
   useDocumentTitle("Cobertura en Estados Unidos y Latinoamérica");
   return (
     <>
-      <PageHeader
-        eyebrow="Cobertura"
+      <PageHero
+        image="cobertura-frontera"
+        layout="split"
         title="Una red que conecta Estados Unidos con toda Latinoamérica"
         description="Nuestras instalaciones en Miami son el centro operativo para los envíos a LATAM, y Laredo es nuestro centro de EE. UU. hacia México."
       />
 
-      <Section aria-labelledby="titulo-mapa">
+      <Section tone="dark" aria-labelledby="titulo-mapa">
         <div className="section__stack">
           <SectionHeader
             id="titulo-mapa"
-            eyebrow="Mapa de la red"
+            tone="dark"
             title="Dos hubs en USA y diez puntos de entrada en LATAM"
             description="Combinamos tecnología y logística para facilitar envíos de comercio electrónico a cualquier destino."
           />
-          <img
-            className="coverage-photo"
-            src="/media/cobertura-frontera.webp"
-            width={1344}
-            height={752}
-            loading="lazy"
-            alt="Vista ilustrativa de un corredor carretero entre el desierto y una ciudad"
-          />
-          <NetworkMap className="network-map--wide" />
+          <NetworkExplorer />
         </div>
       </Section>
 
@@ -39,7 +33,6 @@ export default function Coverage() {
         <div className="section__stack">
           <SectionHeader
             id="titulo-hubs"
-            eyebrow="Hubs estratégicos"
             title="Hubs a lo largo de México y Estados Unidos"
             description="Múltiples puntos de entrada y salida del país, con almacenes para reducir costos y tiempos de traslado."
           />
@@ -71,7 +64,6 @@ export default function Coverage() {
         <div className="section__stack">
           <SectionHeader
             id="titulo-paises"
-            eyebrow="Latinoamérica"
             title="Ampliamos nuestra presencia en América Latina"
             description="Operamos en Argentina, Brasil, Chile, Colombia y México."
           />
