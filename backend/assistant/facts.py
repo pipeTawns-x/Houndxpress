@@ -20,12 +20,18 @@ class OrderFacts:
     last_movement_at: datetime
     days_without_movement: int
     stalled: bool
+    touches_laredo: bool
     # When our public page was read saying this same thing, if it was a short while ago.
     read_at: datetime | None = None
 
     @property
     def is_delivered(self):
         return self.stage == Stage.CARGO_DELIVERED
+
+    @property
+    def next_stage(self):
+        following = list(Stage)[Stage.values.index(self.stage) + 1 :]
+        return following[0] if following else None
 
 
 def _confirmed_at(reading, stage, location, moved_at):
@@ -60,5 +66,8 @@ def facts_of(guide, readings):
         last_movement_at=moved_at,
         days_without_movement=max(still.days, 0),
         stalled=still > timedelta(days=settings.ASSISTANT_STALLED_AFTER_DAYS),
+        touches_laredo=any(
+            "laredo" in place.lower() for place in (guide.origin, guide.destination, location)
+        ),
         read_at=_confirmed_at(readings.get(guide.pk), stage, location, moved_at),
     )

@@ -135,3 +135,20 @@ class SettingsBootTests(SimpleTestCase):
                 result = boot("-c", probe, HOUND_TRACKING_ORIGIN=value)
                 self.assertIn("HOUND_TRACKING_ORIGIN", result.stderr)
                 self.assertNotEqual(result.returncode, 0)
+
+    def test_the_model_only_runs_on_this_machine(self):
+        probe = (
+            "import django; django.setup(); from django.conf import settings as s; "
+            "print(s.ASSISTANT_MODEL_URL, s.ASSISTANT_MODEL_NAME)"
+        )
+        result = boot("-c", probe, HOUND_MODEL_URL="http://127.0.0.1:11434")
+        self.assertEqual(result.stdout.strip(), "http://127.0.0.1:11434 qwen3:4b", result.stderr)
+        for name, value in (
+            ("HOUND_MODEL_URL", "https://models.example"),
+            ("HOUND_MODEL_URL", "http://192.168.1.5:11434"),
+            ("HOUND_MODEL_NAME", "qwen3:480b-cloud"),
+        ):
+            with self.subTest(value=value):
+                result = boot("-c", probe, **{name: value})
+                self.assertIn(name, result.stderr)
+                self.assertNotEqual(result.returncode, 0)
