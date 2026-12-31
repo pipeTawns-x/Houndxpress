@@ -1,0 +1,392 @@
+// Asistente de pedidos (lanzador, hoja lateral, tarjetas) y la página Mis envíos.
+
+@use "../abstracts" as *;
+
+$-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+// Vive en el encabezado: así nunca tapa contenido de la página.
+.assistant-launcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: space(3);
+  border: 1px solid $color-line;
+  border-radius: $radius-full;
+  color: $color-navy-800;
+  font-size: 0.875rem;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  @include transition(transform, 160ms, $ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  span {
+    @include visually-hidden;
+  }
+
+  @include up(xl) {
+    span {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      clip-path: none;
+    }
+  }
+}
+
+.site-header--over .assistant-launcher {
+  border-color: with-alpha($color-white, 0.4);
+  color: $color-white;
+}
+
+.assistant {
+  position: fixed;
+  inset: 0;
+  z-index: $z-overlay;
+
+  &__backdrop {
+    @include cover;
+    background: with-alpha($color-navy-950, 0.55);
+  }
+
+  &__sheet {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: $color-white;
+    color: $color-ink;
+
+    @include up(md) {
+      left: auto;
+      width: 27rem;
+      border-radius: 1.25rem 0 0 1.25rem;
+      overflow: hidden;
+    }
+  }
+
+  &__header {
+    @include on-dark;
+    display: flex;
+    align-items: center;
+    gap: space(2);
+    padding: space(4);
+    background: $color-navy-950;
+    color: $color-white;
+
+    > div {
+      margin-right: auto;
+    }
+
+    h2 {
+      color: $color-white;
+      font-size: 1.125rem;
+    }
+
+    p {
+      color: $color-navy-300;
+      font-size: 0.75rem;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    @include square(space(11));
+    border-radius: $radius-full;
+    cursor: pointer;
+    @include transition((background-color, transform), 160ms, $ease-out);
+
+    @include hover {
+      background: with-alpha($color-white, 0.12);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: space(4);
+    background: $color-surface;
+  }
+
+  &__gate,
+  &__failure {
+    display: grid;
+    justify-items: start;
+    gap: space(4);
+  }
+
+  &__failure {
+    margin-top: space(3);
+    padding: space(4);
+    border: 1px solid $color-danger;
+    border-radius: $radius-xl;
+    background: $color-danger-soft;
+  }
+
+  &__suggestions {
+    display: grid;
+    justify-items: start;
+    gap: space(2);
+
+    p {
+      color: $color-muted;
+    }
+
+    button {
+      min-height: 44px;
+      padding: space(2) space(4);
+      border: 1px solid $color-edge;
+      border-radius: $radius-full;
+      background: $color-white;
+      color: $color-navy-800;
+      font-size: 0.875rem;
+      font-weight: $font-weight-semibold;
+      cursor: pointer;
+      @include transition((background-color, transform), 160ms, $ease-out);
+
+      @include hover {
+        background: $color-aqua-100;
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+  }
+
+  &__log {
+    display: grid;
+    gap: space(3);
+  }
+
+  &__turn {
+    display: grid;
+    gap: space(2);
+    justify-items: start;
+    max-width: 92%;
+
+    &--customer {
+      justify-self: end;
+      justify-items: end;
+    }
+
+    &--assistant {
+      justify-self: start;
+    }
+  }
+
+  &__text {
+    padding: space(3) space(4);
+    border: 1px solid $color-line;
+    border-radius: 1rem 1rem 1rem 0.25rem;
+    background: $color-white;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  &__turn--customer &__text {
+    border-color: $color-navy-800;
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    background: $color-navy-800;
+    color: $color-white;
+  }
+
+  &__notice,
+  &__crossing,
+  &__pending {
+    color: $color-muted;
+    font-size: 0.8125rem;
+  }
+
+  &__pending {
+    margin-top: space(3);
+  }
+
+  &__composer {
+    display: flex;
+    align-items: flex-end;
+    gap: space(2);
+    padding: space(3);
+    border-top: 1px solid $color-line;
+
+    textarea {
+      @include form-control;
+      flex: 1;
+      min-height: 52px;
+      padding: space(3);
+      resize: none;
+      font-size: 1rem;
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      @include square(space(13));
+      border-radius: $radius-full;
+      background: $color-aqua-500;
+      color: $color-navy-950;
+      cursor: pointer;
+      @include transition(transform, 160ms, $ease-out);
+
+      &:active:not(:disabled) {
+        transform: scale(0.95);
+      }
+
+      &:disabled {
+        background: $color-line;
+        color: $color-muted;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@include motion-safe {
+  .assistant__sheet {
+    animation: slide-in 420ms $-expo both;
+  }
+
+  .assistant__backdrop {
+    animation: fade-in 250ms $ease-out both;
+  }
+
+  .assistant__turn {
+    animation: rise 320ms $-expo both;
+  }
+}
+
+.order-card {
+  display: grid;
+  gap: space(2);
+  width: 100%;
+  min-width: 17rem;
+  padding: space(4);
+  border: 1px solid $color-line;
+  border-radius: $radius-2xl;
+  background: $color-white;
+
+  &--stalled {
+    border-color: $color-warning;
+  }
+
+  &__description {
+    font-weight: $font-weight-bold;
+  }
+
+  &__number,
+  &__read {
+    color: $color-muted;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stage {
+    font-weight: $font-weight-semibold;
+    color: $color-aqua-700;
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: space(3);
+    font-size: 0.875rem;
+
+    dt {
+      color: $color-muted;
+      font-size: 0.75rem;
+    }
+  }
+
+  &__stalled {
+    color: $color-warning;
+    font-size: 0.875rem;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.stage-progress {
+  display: flex;
+  gap: space(1);
+
+  span {
+    flex: 1;
+    height: 6px;
+    border-radius: $radius-full;
+    background: $color-line;
+
+    &.is-done {
+      background: $color-aqua-700;
+    }
+  }
+}
+
+.shipments {
+  padding-block: space(10) space(20);
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: space(3);
+    margin-bottom: space(5);
+    color: $color-muted;
+  }
+
+  &__list {
+    display: grid;
+    gap: space(5);
+
+    @include up(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.shipment {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: space(3);
+  padding: space(6);
+  border: 1px solid $color-line;
+  border-radius: 1.25rem;
+
+  .stage-progress {
+    width: 100%;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+  }
+
+  &__head p {
+    color: $color-muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stage {
+    font-weight: $font-weight-bold;
+    color: $color-aqua-700;
+  }
+
+  > p:not([class]) {
+    color: $color-muted;
+    font-size: 0.875rem;
+  }
+}

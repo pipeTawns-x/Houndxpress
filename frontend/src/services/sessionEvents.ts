@@ -9,3 +9,15 @@ export function onSessionLost(listener: () => void) {
   window.addEventListener(SESSION_LOST, listener);
   return () => window.removeEventListener(SESSION_LOST, listener);
 }
+
+const SESSION_CHANGED = "hound:session-changed";
+
+/** Avisa que alguien entró o salió: lo que era de la cuenta anterior debe olvidarse. */
+export function notifySessionChanged() {
+  window.dispatchEvent(new Event(SESSION_CHANGED));
+}
+
+export function onSessionChanged(listener: () => void) {
+  window.addEventListener(SESSION_CHANGED, listener);
+  return () => window.removeEventListener(SESSION_CHANGED, listener);
+}
