@@ -1,0 +1,12 @@
+# The default rules of gitleaks, plus one exception.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up passwords of the tests. They all start with zq7xk- and open nothing."
+# Without a rule here gitleaks skips the whole file by its path, real keys included.
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^zq7xk-[a-z-]+$''']
+paths = ['''^backend/.+/tests/test_[a-z0-9_]+\.py$''']
