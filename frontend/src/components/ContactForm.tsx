@@ -12,6 +12,8 @@ import { Checkbox, Select, TextArea, TextField } from "./ui/fields.tsx";
 export interface ContactFormProps {
   /** Abre el cliente de correo. Por defecto navega al enlace `mailto:`; las pruebas lo sustituyen. */
   onOpenMail?: (url: string) => void;
+  /** Asunto elegido desde fuera del formulario; no borra lo ya escrito. */
+  subject?: string | undefined;
 }
 
 function defaultOpenMail(url: string): void {
@@ -23,10 +25,16 @@ function defaultOpenMail(url: string): void {
  * enviar arma un correo (`mailto:`) para que la persona lo revise y lo mande
  * desde su propia aplicación. Nunca dice que el mensaje "se envió".
  */
-export function ContactForm({ onOpenMail = defaultOpenMail }: ContactFormProps) {
+export function ContactForm({ onOpenMail = defaultOpenMail, subject }: ContactFormProps) {
   const [values, setValues] = useState<ContactValues>(EMPTY_CONTACT);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [mailto, setMailto] = useState<string | null>(null);
+
+  const [chosen, setChosen] = useState(subject);
+  if (subject !== chosen) {
+    setChosen(subject);
+    if (subject) setValues((current) => ({ ...current, subject }));
+  }
 
   function set<K extends keyof ContactValues>(key: K, value: ContactValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));

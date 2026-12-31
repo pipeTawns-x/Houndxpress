@@ -1,14 +1,14 @@
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { HeroVideo } from "../components/brand/HeroVideo.tsx";
-import { ServiceGallery } from "../components/brand/ServiceGallery.tsx";
-import { NetworkMap } from "../components/illustrations/NetworkMap.tsx";
+import { ArrowUpRight } from "lucide-react";
+import { HeroScenes } from "../components/home/HeroScenes.tsx";
+import { NetworkExplorer } from "../components/home/NetworkExplorer.tsx";
+import { ServiceBento } from "../components/home/ServiceBento.tsx";
+import { StoryJourney } from "../components/home/StoryJourney.tsx";
 import { TrackingSearch } from "../components/tracking/TrackingSearch.tsx";
 import { Accordion, AccordionItem } from "../components/ui/Accordion.tsx";
 import { FaqAnswer } from "../components/ui/FaqAnswer.tsx";
 import { ButtonLink } from "../components/ui/ButtonLink.tsx";
 import { FAQ, FEATURED_FAQ_IDS } from "../content/faq.ts";
-import { STAGES } from "../domain/index.ts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.ts";
 import { trackingPath } from "../lib/routes.ts";
 
@@ -17,114 +17,51 @@ export default function Home() {
   const navigate = useNavigate();
   return (
     <>
-      <section className="brand-hero" aria-labelledby="titulo-inicio">
-        <HeroVideo />
-        <div className="container brand-hero__inner">
-          <div className="brand-hero__top">
-            <p>Hound Express</p>
-            <p>Estados Unidos ↔ Latinoamérica</p>
-          </div>
-          <h1
-            id="titulo-inicio"
-            aria-label="Movemos tu ecommerce de local a global."
-            className="brand-hero__title"
-          >
-            <span>Movemos tu</span>
-            <span>ecommerce</span>
+      <HeroScenes>
+        <div className="scenes__lead">
+          <p className="scenes__kicker">Estados Unidos ↔ Latinoamérica</p>
+          <h1 aria-label="Movemos tu ecommerce de local a global.">
+            <span>Movemos tu ecommerce</span>
             <span>
               de local a <em>global.</em>
             </span>
           </h1>
-          <div className="brand-hero__bottom">
-            <p>
-              Logística y comercio internacional.
-              <br />
-              Conectamos tu negocio con su próximo destino.
-            </p>
-            <div className="brand-hero__tracking">
-              <TrackingSearch
-                onSearch={(numbers) => {
-                  void navigate(trackingPath(numbers));
-                }}
-              />
-              <p>Tu número está en el correo de tu compra.</p>
-            </div>
+          <div className="scenes__tracking">
+            <TrackingSearch
+              onSearch={(numbers) => {
+                void navigate(trackingPath(numbers));
+              }}
+            />
+            <p>Tu número está en el correo de tu compra.</p>
           </div>
         </div>
-      </section>
-      <section className="freight-journey" aria-labelledby="titulo-recorrido">
-        <div className="container freight-journey__layout">
-          <div className="freight-journey__intro">
-            <p className="eyebrow">Un recorrido trazable</p>
-            <h2 id="titulo-recorrido">
-              Cinco etapas.
-              <br />
-              Ningún paso
-              <br />
-              se queda atrás.
-            </h2>
-            <p>Cada avance tiene una etapa y un departamento responsable. Siempre en el mismo orden.</p>
-            <Link to="/rastreo" className="text-link">
-              Rastrear mi paquete <ArrowRight aria-hidden="true" size={18} />
-            </Link>
+      </HeroScenes>
+      <StoryJourney />
+      <section className="network-section" aria-labelledby="titulo-cobertura">
+        <div className="container">
+          <div className="network-section__heading">
+            <h2 id="titulo-cobertura">Conectamos Estados Unidos y Latinoamérica.</h2>
+            <p>Miami conecta con LATAM. Laredo conecta con México. Una red diseñada para tu ecommerce.</p>
+            <ButtonLink to="/cobertura" variant="secondary" tone="dark">
+              Explorar cobertura <ArrowUpRight size={18} aria-hidden="true" />
+            </ButtonLink>
           </div>
-          <ol className="freight-journey__steps">
-            {STAGES.map((stage) => (
-              <li key={stage.code} className="freight-journey__step">
-                <span className="freight-journey__number">0{stage.order}</span>
-                <div>
-                  <p className="freight-journey__department">{stage.department}</p>
-                  <h3>{stage.label}</h3>
-                  <p>{stage.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <NetworkExplorer />
         </div>
       </section>
-      <section className="freight-coverage container" aria-labelledby="titulo-cobertura">
-        <div className="freight-coverage__heading">
-          <p className="eyebrow">Una red, más destinos</p>
-          <h2 id="titulo-cobertura">
-            Conectamos
-            <br />
-            Estados Unidos
-            <br />
-            <span>y Latinoamérica.</span>
-          </h2>
-          <p>Miami conecta con LATAM. Laredo conecta con México. Una red diseñada para tu ecommerce.</p>
-          <ButtonLink to="/cobertura" variant="secondary">
-            Explorar cobertura <ArrowUpRight size={18} aria-hidden="true" />
-          </ButtonLink>
-        </div>
-        <div className="freight-coverage__visual">
-          <img
-            src="/media/cobertura-frontera.webp"
-            width={1344}
-            height={752}
-            loading="lazy"
-            alt="Vista ilustrativa de un corredor carretero entre el desierto y una ciudad"
-          />
-          <div className="freight-coverage__map">
-            <NetworkMap />
-          </div>
-          <p>Laredo · Miami · México · Latinoamérica</p>
-        </div>
-      </section>
-      <ServiceGallery />
+      <ServiceBento />
       <section className="freight-about" aria-labelledby="titulo-nosotros">
         <div className="container freight-about__layout">
           <div className="freight-about__image">
             <img
-              src="/media/nosotros-operacion.webp"
+              src="/media/inicio-nosotros.webp"
               width={1344}
-              height={752}
+              height={768}
               loading="lazy"
-              alt="Vista ilustrativa de una sala de control logístico"
+              alt="Vista ilustrativa de coordinadores frente a un patio de camiones"
             />
           </div>
           <div className="freight-about__copy">
-            <p className="eyebrow eyebrow--dark">Somos Hound Express</p>
             <h2 id="titulo-nosotros">
               Detrás de cada envío,
               <br />
@@ -144,7 +81,6 @@ export default function Home() {
       </section>
       <section className="freight-support container" aria-labelledby="titulo-preguntas">
         <div>
-          <p className="eyebrow">Respuestas claras</p>
           <h2 id="titulo-preguntas">
             Tu envío.
             <br />
@@ -164,7 +100,6 @@ export default function Home() {
       </section>
       <section className="freight-contact container" aria-labelledby="titulo-contacto">
         <div>
-          <p className="eyebrow">Hablemos de tu próximo destino</p>
           <h2 id="titulo-contacto">
             Tu negocio no termina
             <br />

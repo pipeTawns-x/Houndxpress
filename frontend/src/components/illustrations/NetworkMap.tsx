@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { LAND_OUTLINES } from "../../content/land.ts";
 import { NETWORK_NODES, NETWORK_ROUTES } from "../../content/coverage.ts";
 import { bem, cx } from "../../lib/bem.ts";
 import { MAP_HEIGHT as HEIGHT, MAP_WIDTH as WIDTH, arcPath, project } from "../../lib/projection.ts";
@@ -8,7 +9,17 @@ import { MAP_HEIGHT as HEIGHT, MAP_WIDTH as WIDTH, arcPath, project } from "../.
  * ciudad (proyección equirrectangular) unidos por arcos desde Miami y Laredo.
  * Las etiquetas SVG comparten la proyección y la lista accesible enumera las ciudades.
  */
-export function NetworkMap({ className }: { className?: string }) {
+const LAND = LAND_OUTLINES.map((outline) =>
+  outline
+    .map(([lon, lat], index) => {
+      const { x, y } = project(lat, lon);
+      return `${index === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(" ")
+    .concat(" Z"),
+).join(" ");
+
+export function NetworkMap({ className, activeId = null }: { className?: string; activeId?: string | null }) {
   const uid = useId();
   const dotsId = `${uid}-dots`;
   const titleId = `${uid}-title`;
@@ -31,18 +42,19 @@ export function NetworkMap({ className }: { className?: string }) {
             Sudamérica.
           </desc>
           <defs>
-            <pattern id={dotsId} width="20" height="20" patternUnits="userSpaceOnUse">
-              <circle cx="10" cy="10" r="1.4" className="network-map__dot" />
+            <pattern id={dotsId} width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="6" r="1.9" className="network-map__dot" />
             </pattern>
             <radialGradient id={`${uid}-glow`} cx="30%" cy="20%" r="70%">
               <stop offset="0" stopColor="#4cbed8" stopOpacity="0.16" />
               <stop offset="1" stopColor="#4cbed8" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <rect width={WIDTH} height={HEIGHT} fill={`url(#${dotsId})`} />
+          <path d={LAND} className="network-map__land" />
+          <path d={LAND} fill={`url(#${dotsId})`} />
           <rect width={WIDTH} height={HEIGHT} fill={`url(#${uid}-glow)`} />
 
-          <g fill="none" strokeLinecap="round">
+          <g fill="none" strokeLinecap="round" className="network-map__routes">
             {NETWORK_ROUTES.map(([fromId, toId]) => {
               const from = points.get(fromId);
               const to = points.get(toId);
@@ -51,10 +63,9 @@ export function NetworkMap({ className }: { className?: string }) {
                 <path
                   key={`${fromId}-${toId}`}
                   d={arcPath(from, to)}
-                  className="network-map__route"
+                  className={bem("network-map__route", { active: fromId === activeId || toId === activeId })}
                   strokeWidth="2.5"
                   strokeDasharray="6 6"
-                  opacity="0.85"
                 />
               );
             })}
@@ -73,7 +84,7 @@ export function NetworkMap({ className }: { className?: string }) {
                   cx={point.x}
                   cy={point.y}
                   r={radius}
-                  className={bem("network-map__node", { latam: node.kind === "latam" })}
+                  className={bem("network-map__node", { latam: node.kind === "latam", active: node.id === activeId })}
                   strokeWidth={node.kind === "latam" ? 3 : 2.5}
                 />
               </g>
