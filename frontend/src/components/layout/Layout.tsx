@@ -4,6 +4,7 @@ import { ApiHealthContext } from "../../hooks/apiHealthContext.ts";
 import { useApiHealth } from "../../hooks/useApiHealth.ts";
 import { useMediaQuery } from "../../hooks/useMediaQuery.ts";
 import { useScrollLock } from "../../hooks/useScrollLock.ts";
+import { AssistantProvider } from "../assistant/AssistantProvider.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
@@ -36,6 +37,7 @@ export function Layout() {
 
   return (
     <ApiHealthContext.Provider value={apiHealth}>
+      <AssistantProvider>
       <a href="#contenido" className="skip-link">
         Saltar al contenido
       </a>
@@ -48,6 +50,7 @@ export function Layout() {
         </ErrorBoundary>
       </main>
       <Footer inert={menuOpen} />
+      </AssistantProvider>
     </ApiHealthContext.Provider>
   );
 }
