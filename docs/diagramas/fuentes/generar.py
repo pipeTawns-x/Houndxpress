@@ -35,13 +35,17 @@ def gap(label: str) -> int:
     return int(6.5 * len(label) + 21) + 24
 
 
-# Evidence for the four diagrams: a pinned version of this edition. The source markers become
+# Evidence for the first four diagrams: a pinned version of this edition. The source markers become
 # permalinks on GitHub once that commit is published.
 REPOSITORY = {
     "url": "https://github.com/pipeTawns-x/Houndxpress.git",
     "revision": "7e6436b051a0ce7d8ffb71d9f31b2d645dba8c24",
     "link_mode": "web",
 }
+# The assistant is newer than that version.
+ASSISTANT_REPOSITORY = {**REPOSITORY, "revision": "1c4165825a280502d86601831db5422bf18d0b3f"}
+ASSISTANT = "backend/assistant"
+CHAT = "frontend/src/components/assistant"
 MODELS = "backend/tracking/models.py"
 SERVICES = "backend/tracking/services.py"
 ADMIN = "backend/tracking/admin.py"
@@ -359,6 +363,86 @@ def sequence() -> dict:
     }
 
 
+def assistant() -> dict:
+    return {
+        "schema_version": 1,
+        "diagram_type": "sequence",
+        "meta": meta("Asistente de envíos: una pregunta y la lectura de la página de estado", "asistente",
+                     column_fit="spread", repository=ASSISTANT_REPOSITORY),
+        "participants": [
+            {"id": "web", "type": "frontend", "label": "Cliente", "sublabel": "chat en React",
+             "sources": [src(f"{CHAT}/AssistantProvider.tsx", 84, label="envía el mensaje"),
+                         src("frontend/src/services/assistant.ts", 101, 112, "send con POST y CSRF")]},
+            {"id": "api", "type": "backend", "label": "API Django", "sublabel": "MessagesView",
+             "sources": [src(f"{ASSISTANT}/api/views.py", 35, 66, "MessagesView"),
+                         src(f"{ASSISTANT}/api/views.py", 31, 42, "límite propio del asistente")]},
+            {"id": "svc", "type": "backend", "label": "Asistente", "sublabel": "services.answer",
+             "sources": [src(f"{ASSISTANT}/services.py", 154, 173, "answer"),
+                         src(f"{ASSISTANT}/risk.py", 219, 239, "risk.check"),
+                         src(f"{ASSISTANT}/services.py", 69, 90, "Django arma la respuesta")]},
+            {"id": "db", "type": "database", "label": "SQLite", "sublabel": "guías y mensajes",
+             "sources": [src(f"{ASSISTANT}/selectors.py", 14, 22, "guides_of: customer=user"),
+                         src(f"{ASSISTANT}/models.py", 103, 121, "Message")]},
+            {"id": "model", "type": "external", "label": "Modelo local", "sublabel": "Ollama, opcional",
+             "sources": [src(f"{ASSISTANT}/model_client.py", 48, 66, "choose: un turno a la vez"),
+                         src(f"{ASSISTANT}/openings.py", 7, 15, "las seis aperturas posibles")]},
+            {"id": "reader", "type": "backend", "label": "Lector", "sublabel": "read_package_status",
+             "sources": [src(f"{ASSISTANT}/package_reader.py", 92, 118, "read_packages"),
+                         src(f"{ASSISTANT}/web.py", 48, 62, "un GET con límites")]},
+            {"id": "page", "type": "frontend", "label": "Página", "sublabel": "/estado/<guía>/",
+             "sources": [src("backend/tracking/pages.py", 47, 60, "status_page")]},
+        ],
+        "segments": [
+            {"from": 150, "to": 325, "label": "Lectura programada de nuestras páginas de estado"},
+            {"from": 355, "to": 715, "label": "Pregunta de un cliente · solo sus guías"},
+        ],
+        "messages": [
+            {"id": "read-list", "from": "reader", "to": "db", "y": 175, "label": "guías activas con dueño"},
+            {"id": "read-rows", "from": "db", "to": "reader", "y": 205, "label": "números", "variant": "return"},
+            {"id": "read-get", "from": "reader", "to": "page", "y": 235, "label": "GET sin sesión"},
+            {"id": "read-html", "from": "page", "to": "reader", "y": 265, "label": "HTML", "variant": "return"},
+            {"id": "read-save", "from": "reader", "to": "db", "y": 310, "label": "guarda si etapa y fecha valen",
+             "variant": "security"},
+            {"id": "ask-post", "from": "web", "to": "api", "y": 385, "label": "POST + CSRF", "variant": "emphasis"},
+            {"id": "ask-answer", "from": "api", "to": "svc", "y": 420, "label": "answer(user)"},
+            {"id": "ask-query", "from": "svc", "to": "db", "y": 480, "label": "customer=user", "variant": "security"},
+            {"id": "ask-rows", "from": "db", "to": "svc", "y": 515, "label": "sus guías", "variant": "return"},
+            {"id": "ask-model", "from": "svc", "to": "model", "y": 565, "label": "si es una guía: solo el mensaje"},
+            {"id": "ask-tone", "from": "model", "to": "svc", "y": 595, "label": "clave de una apertura",
+             "variant": "return"},
+            {"id": "ask-keep", "from": "svc", "to": "db", "y": 635, "label": "guarda ambos"},
+            {"id": "ask-reply", "from": "svc", "to": "api", "y": 665, "label": "Answer", "variant": "return"},
+            {"id": "ask-json", "from": "api", "to": "web", "y": 695, "label": "200 o 429", "variant": "return"},
+        ],
+        "activations": [
+            {"participant": "reader", "from": 170, "to": 316, "type": "backend"},
+            {"participant": "page", "from": 230, "to": 271, "type": "frontend"},
+            {"participant": "web", "from": 380, "to": 701, "type": "frontend"},
+            {"participant": "api", "from": 380, "to": 701, "type": "backend"},
+            {"participant": "svc", "from": 415, "to": 671, "type": "backend"},
+            {"participant": "db", "from": 475, "to": 521, "type": "database"},
+            {"participant": "model", "from": 560, "to": 601, "type": "external"},
+        ],
+        "cards": [
+            {"dot": "rose", "title": "Lo que protege los datos", "items": [
+                "Antes de leer nada, risk.check frena secretos y manipulación (services.py:161-170)",
+                "Toda lectura parte de customer=user; no hay búsqueda global por número (selectors.py:14-22)",
+                "Una guía ajena y una inexistente reciben el mismo texto (services.py:107-112)",
+                "El modelo no recibe guías y solo devuelve una clave conocida; Django escribe los datos (model_client.py:69-102)",
+                "Tarjetas y contraseñas no se guardan (services.py:171-172)"]},
+            {"dot": "amber", "title": "Cuando algo falla", "items": [
+                "Sin modelo, ocupado o en descanso: contestan las reglas (services.py:63-66)",
+                "Una lectura a medias no se muestra: solo la última completa (package_reader.py:101-110)",
+                "La lectura no sigue redirecciones y limita tamaño y tiempo (web.py:26-45)"]},
+            {"dot": "violet", "title": "Patrones que el código usa", "items": [
+                "Existe · Facade: la vista solo llama a services.answer (api/views.py:51)",
+                "Existe · Value Object: Answer y OrderFacts (services.py:45, facts.py:13)",
+                "Framework · Strategy: límites de DRF por acción (api/views.py:40-42)",
+                "Analogía de Adapter: choose oculta la API de Ollama (model_client.py:48)"]},
+        ],
+    }
+
+
 def data_model() -> dict:
     y_top, y_main, y_low, y_bottom, h = 110, 280, 450, 620, 64
     incident_x, incident_w = 40, 190
@@ -473,6 +557,7 @@ if __name__ == "__main__":
         "modelo-de-datos": data_model(),
         "ciclo-de-vida-guia": lifecycle(),
         "secuencia-consultas": sequence(),
+        "asistente": assistant(),
     }.items():
         (HERE / f"{name}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("escrito", name)

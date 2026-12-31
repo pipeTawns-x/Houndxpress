@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "29348d07-79c8-44f3-a371-286aac0731b5",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/private/tmp/archify-hound.7Mfz/docs/diagramas/fuentes/asistente.json",
+  "output": "/private/tmp/archify-hound.7Mfz/docs/diagramas/asistente.html",
+  "specification": {
+    "sha256": "63e23bdd113c6ccec4872331dedf7f89a9500a55e303be13c992b48ab8e1f87b",
+    "bytes": 37203
+  },
+  "artifact": {
+    "sha256": "0b584138c2c7009acb0ee7dcd5584fe69bf4b66d3db0669abc1d1373ddd79fa4",
+    "bytes": 769803
+  }
+}
