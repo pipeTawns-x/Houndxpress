@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { AssistantProvider } from "../components/assistant/AssistantProvider.tsx";
 import MyShipments from "./MyShipments.tsx";
+import { notifySessionChanged } from "../services/sessionEvents.ts";
 import { stubGlobal } from "../test/stubGlobal.ts";
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status });
@@ -55,4 +56,16 @@ it("sends visitors without a session to sign in", async () => {
 it("offers a retry when the list fails", async () => {
   view(() => json({}, 500));
   expect(await screen.findByRole("button", { name: "Reintentar" })).toBeInTheDocument();
+});
+
+it("drops what is on screen when the account changes", async () => {
+  let results = [guide];
+  view(() => json({ next: null, previous: null, results }));
+  await screen.findByRole("heading", { name: "Audífonos inalámbricos" });
+  results = [{ ...guide, description: "Lámpara de mesa" }];
+  act(() => {
+    notifySessionChanged();
+  });
+  expect(screen.queryByText("Audífonos inalámbricos")).not.toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Lámpara de mesa" })).toBeInTheDocument();
 });
