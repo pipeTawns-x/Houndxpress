@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from config.database import postgres_from
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Variables already set in the environment win over the file. A missing file is fine.
@@ -51,7 +53,10 @@ def env_origin(name: str, default: str = "", *, local_only: bool = False) -> str
         parts.port  # noqa: B018 - reading it validates the number
     except ValueError:
         is_origin = False
-    is_local = is_origin and parts.hostname in {"localhost", "127.0.0.1", "::1"}
+    this_machine = {"localhost", "127.0.0.1", "::1"}
+    if local_only:
+        this_machine.add("host.docker.internal")  # how a container calls the machine it runs on
+    is_local = is_origin and parts.hostname in this_machine
     if (
         not is_origin
         or "@" in parts.netloc
@@ -119,6 +124,13 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SESSION_COOKIE_NAME = "__Host-sessionid"
     CSRF_COOKIE_NAME = "__Host-csrftoken"
+    # A client can send this header too. Turn it on only behind a proxy that always overwrites it;
+    # there Django needs it to know the visitor came over HTTPS.
+    if env_bool("HOUND_TRUST_PROXY_HTTPS", False):
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# The other headers of the site are in config/security_headers.py.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 # --- Applications -----------------------------------------------------------------------
 
@@ -137,7 +149,10 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.security_headers.SecurityHeadersMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    # In development `runserver` serves the static files and Vite the React app.
+    *([] if DEBUG else ["whitenoise.middleware.WhiteNoiseMiddleware"]),
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -170,11 +185,14 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.environ.get("HOUND_SQLITE_PATH", "").strip() or BASE_DIR / "db.sqlite3",
         # IMMEDIATE takes the write lock at BEGIN, so a second writer waits instead of failing.
         "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
     }
 }
+# PostgreSQL also needs its driver, which is not a dependency yet.
+if DATABASE_URL := os.environ.get("DATABASE_URL", "").strip():
+    DATABASES["default"] = postgres_from(DATABASE_URL)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -209,6 +227,18 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# The React build, when this process also serves the site. Empty: another server does it.
+FRONTEND_DIR = os.environ.get("HOUND_FRONTEND_DIR", "").strip()
+
+if not DEBUG:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    }
+    WHITENOISE_ROOT = FRONTEND_DIR or None
+    # Vite writes a fingerprint in the name of everything under /assets.
+    WHITENOISE_IMMUTABLE_FILE_TEST = r"^/assets/"
+
 # --- Django REST Framework --------------------------------------------------------------
 
 REST_FRAMEWORK = {
@@ -220,6 +250,11 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": [
         "config.renderers.UTF8JSONRenderer",
         "rest_framework.renderers.BrowsableAPIRenderer",
+    ],
+    "DEFAULT_PARSER_CLASSES": [
+        "core.parsers.BoundedJSONParser",
+        "rest_framework.parsers.FormParser",
+        "rest_framework.parsers.MultiPartParser",
     ],
     # Request limits per client (ASVS 6.1.1). UserRateThrottle also counts anonymous clients
     # by IP address, so both rates leave room for a health probe every few seconds. The
@@ -236,9 +271,10 @@ REST_FRAMEWORK = {
         "login": "5/minute",
         "assistant": "20/minute",
     },
-    # Identify clients by REMOTE_ADDR. X-Forwarded-For comes from the client, so trusting it
-    # would let anyone reset their limit. Set it to the proxy count once deployment adds one.
-    "NUM_PROXIES": 0,
+    # How many proxies of ours are in front. With 0, clients are told apart by REMOTE_ADDR:
+    # X-Forwarded-For comes from the client, so trusting it would let anyone reset their limit.
+    # With N, the address is the one N places from its end, which our own proxies wrote.
+    "NUM_PROXIES": env_int("HOUND_PROXY_COUNT", 0, minimum=0),
 }
 
 # --- Customer assistant -----------------------------------------------------------------
@@ -265,7 +301,10 @@ if ASSISTANT_MODEL_NAME.lower().endswith("cloud"):
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "filters": {"public_track_query": {"()": "config.logging.PublicTrackQueryFilter"}},
+    "filters": {
+        "public_track_query": {"()": "config.logging.PublicTrackQueryFilter"},
+        "production": {"()": "django.utils.log.RequireDebugFalse"},
+    },
     "formatters": {
         "django.server": {
             "()": "django.utils.log.ServerFormatter",
@@ -276,9 +315,15 @@ LOGGING = {
     "loggers": {
         "django.server": {"handlers": ["django.server"], "level": "INFO", "propagate": False},
         # It names the path of every 404 and 429, so it needs the same redaction.
-        "django.request": {"filters": ["public_track_query"]},
+        "django.request": {"handlers": ["errors"], "filters": ["public_track_query"]},
     },
     "handlers": {
+        # Without DEBUG Django only mails its errors, and nobody receives that mail.
+        "errors": {
+            "class": "logging.StreamHandler",
+            "level": "ERROR",
+            "filters": ["production"],
+        },
         "django.server": {
             "class": "logging.StreamHandler",
             "filters": ["public_track_query"],
