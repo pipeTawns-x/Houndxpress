@@ -8,8 +8,7 @@ from django.utils.formats import date_format
 from assistant.text import clean
 
 NOT_FOUND = (
-    "No encuentro ese número entre los pedidos de tu cuenta. "
-    "Revísalo, o dime qué producto espera."
+    "No encuentro ese número entre los pedidos de tu cuenta. Revísalo, o dime qué producto espera."
 )
 NO_ORDERS = "No encuentro pedidos activos en tu cuenta."
 GREETING = (
@@ -46,7 +45,7 @@ def ago(order):
 
 
 def one(order):
-    """What is happening with one order. The model may only say this same thing in other words."""
+    """What is happening with one order."""
     name = name_of(order)
     if order.is_delivered:
         place = f" Se vio por última vez en {order.last_location}." if order.last_location else ""

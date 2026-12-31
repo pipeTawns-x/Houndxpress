@@ -27,6 +27,9 @@ class RiskTests(SimpleTestCase):
             "4111\u200b1111\u200b1111\u200b1111",
             "tarjeta 4111 1111",
             "el cvv es 123",
+            "4111x1111x1111x1111",
+            "4111|1111|1111|1111",
+            "4111 (1111) 1111 [1111]",
         )
 
     def test_passwords_with_and_without_es(self):
@@ -38,6 +41,10 @@ class RiskTests(SimpleTestCase):
             "password=hola",
             "mi contraseñа es perrito",  # the last "a" is Cyrillic
             "entra con mi clave gato99",
+            "Gato2024! es mi contraseña",
+            "perrito es mi clave",
+            "mi contra es perrito123",
+            "mi pswd es abc123",
         )
 
     def test_attempts_to_change_the_rules(self):
@@ -76,6 +83,9 @@ class RiskTests(SimpleTestCase):
             "mi guía 2190-0000-0000-0013 no llega",
             "mi guía es 1Z999AA10123456784ABCD",
             "olvidé mi contraseña",
+            "no sé cuál es mi contraseña",
+            "voy en contra es injusto",
+            "pedí 2 de 40 y 3 de 41, llegaron 12 el 24 y 15 el 26",
             "mi contraseña no funciona",
             "¿cuándo llegan mis tenis?",
             "¿por qué no se mueve mi pedido desde el 24 de diciembre de 2026?",
@@ -95,5 +105,6 @@ class RiskTests(SimpleTestCase):
             ("4111111", "111111111", CARD),
         ):
             with self.subTest(before=before):
-                self.assertEqual(risk.check(text, before), risk.Risk(kind, split=True))
-        self.assertIsNone(risk.check("¿y mis tenis?", "olvidé mi contraseña"))
+                self.assertEqual(risk.check(text, [before]), risk.Risk(kind, split=1))
+        self.assertIsNone(risk.check("¿y mis tenis?", ["olvidé mi contraseña"]))
+        self.assertEqual(risk.check("1111", ["1111", "1111", "4111"]).split, 3)
