@@ -8,16 +8,16 @@ from django.utils.formats import date_format
 from assistant.text import clean
 
 NOT_FOUND = (
-    "No encuentro ese número entre los pedidos de su cuenta. "
-    "Revíselo, o dígame qué producto espera."
+    "No encuentro ese número entre los pedidos de tu cuenta. "
+    "Revísalo, o dime qué producto espera."
 )
-NO_ORDERS = "No encuentro pedidos activos en su cuenta."
+NO_ORDERS = "No encuentro pedidos activos en tu cuenta."
 GREETING = (
-    "Hola. Puedo decirle en qué etapa va su pedido, dónde se vio por última vez y desde cuándo no "
+    "Hola. Puedo decirte en qué etapa va tu pedido, dónde se vio por última vez y desde cuándo no "
     "se mueve. ¿Cuál reviso?"
 )
-THANKS = "Con gusto. Si quiere revisar otro pedido, dígame cuál."
-ONLY_ORDERS = "Solo puedo ayudarle con sus pedidos. Dígame cuál quiere revisar."
+THANKS = "Con gusto. Si quieres revisar otro pedido, dime cuál."
+ONLY_ORDERS = "Solo puedo ayudarte con tus pedidos. Dime cuál quieres revisar."
 NO_DATE = "No tengo una fecha de entrega registrada."
 NO_CAUSE = "No tengo ningún motivo registrado."
 ONLY_READS = "Desde aquí no puedo cancelar, cambiar ni reembolsar un pedido; solo consultarlo."
@@ -51,10 +51,10 @@ def one(order):
     if order.is_delivered:
         place = f" Se vio por última vez en {order.last_location}." if order.last_location else ""
         return (
-            f"Su pedido {name} está en la etapa «{order.stage.label}» desde el "
+            f"Tu pedido {name} está en la etapa «{order.stage.label}» desde el "
             f"{day(order.last_movement_at)}.{place}"
         )
-    said = [f"Su pedido {name} está en la etapa «{order.stage.label}»."]
+    said = [f"Tu pedido {name} está en la etapa «{order.stage.label}»."]
     if order.last_location:
         said.append(f"Se vio por última vez en {order.last_location}.")
     else:
@@ -87,13 +87,13 @@ def count(orders):
     pending = sum(not order.is_delivered for order in orders)
     delivered = len(orders) - pending
     if not pending:
-        return "Su pedido ya se entregó." if len(orders) == 1 else "Sus pedidos ya se entregaron."
+        return "Tu pedido ya se entregó." if len(orders) == 1 else "Tus pedidos ya se entregaron."
     if len(orders) == 1:
         return ""
     if pending == 1:
         done = "uno ya se entregó" if delivered == 1 else f"{delivered} ya se entregaron"
-        return f"De sus {len(orders)} pedidos, {done} y falta uno."
-    return f"Le faltan {pending} de sus {len(orders)} pedidos:"
+        return f"De tus {len(orders)} pedidos, {done} y falta uno."
+    return f"Te faltan {pending} de tus {len(orders)} pedidos:"
 
 
 def more(left):
@@ -105,7 +105,7 @@ def page_read(order):
     when = {0: "hace menos de un minuto", 1: "hace 1 minuto"}.get(
         minutes, f"hace {minutes} minutos"
     )
-    return f"Su página de estado dice lo mismo; fue leída {when}."
+    return f"La página de estado dice lo mismo; fue leída {when}."
 
 
 def border(wait):
@@ -116,5 +116,5 @@ def border(wait):
     return (
         f"Dato general de la CBP de Estados Unidos ({hour:%H:%M} UTC): la espera de carga para "
         f"entrar a ese país por el {wait.crossing}, carril {lane}, {how_long}. "
-        "No es información de su pedido."
+        "No es información de tu pedido."
     )
