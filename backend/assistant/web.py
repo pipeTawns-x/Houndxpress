@@ -33,25 +33,30 @@ def opener():
     return urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
 
 
+def read(response, max_bytes, until):
+    """The body of an open answer, or `ReadingFailed` past `max_bytes` or the moment `until`."""
+    body = bytearray()
+    while piece := response.read1(_CHUNK):
+        body += piece
+        if len(body) > max_bytes:
+            raise ReadingFailed("La página pesa más de lo permitido.")
+        if time.monotonic() > until:
+            raise ReadingFailed("La página tardó demasiado.")
+    return bytes(body)
+
+
 def get(url, *, accept, max_bytes=None):
     """The body of `url`, or `ReadingFailed`. The message never repeats what the server said."""
     limit = PAGE_MAX_BYTES if max_bytes is None else max_bytes
-    until = time.monotonic() + TIMEOUT_SECONDS
+    start = time.monotonic()
     request = urllib.request.Request(
         url, headers={"User-Agent": "houndxpress-reader", "Accept": accept}
     )
-    body = bytearray()
     try:
         with opener().open(request, timeout=TIMEOUT_SECONDS) as response:
-            while piece := response.read1(_CHUNK):
-                body += piece
-                if len(body) > limit:
-                    raise ReadingFailed("La página pesa más de lo permitido.")
-                if time.monotonic() > until:
-                    raise ReadingFailed("La página tardó demasiado.")
+            return read(response, limit, start + TIMEOUT_SECONDS)
     except urllib.error.HTTPError as error:
         error.close()
         raise ReadingFailed(f"La página contestó {error.code}.", error.code) from None
     except (OSError, http.client.HTTPException) as error:
         raise ReadingFailed(f"No se pudo leer la página: {type(error).__name__}.") from None
-    return bytes(body)

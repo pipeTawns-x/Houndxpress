@@ -2,6 +2,7 @@
 
 import logging
 import re
+import time
 from unittest.mock import patch
 
 from django.contrib.staticfiles import finders
@@ -86,6 +87,18 @@ class StatusPageTests(TestCase):
         self.assertEqual(response.status_code, 429)
         self.assertGreater(int(response["Retry-After"]), 0)
         self.assertNotIn("Vehículo en camino", response.content.decode())
+
+    def test_a_decoded_path_is_redacted_whole(self):
+        spaced = " ".join([NUMBER[:4], NUMBER[4:8], NUMBER[8:]])
+        for path in (f"/estado/ {NUMBER}/", f"/estado/{spaced}/", f"//estado/{NUMBER}/"):
+            said = PublicTrackQueryFilter().redact(path)
+            self.assertNotRegex(said, r"\d{4}", path)
+
+    def test_a_path_of_many_slashes_is_redacted_at_once(self):
+        for path in ("/api" + "/" * 60_000, "/a" * 30_000, "/" * 60_000 + "?" + "/" * 60_000):
+            start = time.perf_counter()
+            PublicTrackQueryFilter().redact(f"GET {path} HTTP/1.1")
+            self.assertLess(time.perf_counter() - start, 0.1)
 
     def test_the_access_log_does_not_keep_the_number(self):
         for path in (page(NUMBER), f"/%65stado/{NUMBER}/", f"/estado/{NUMBER}"):

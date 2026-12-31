@@ -1,4 +1,4 @@
-"""The language model on this machine (Ollama): it only writes the words.
+"""The language model on this machine (Ollama): it only picks how the answer opens.
 
 Its address is `settings.ASSISTANT_MODEL_URL`, always a service on this same machine. One request
 at a time and nobody waits in line: who arrives while it is busy is answered by the rules. After
@@ -20,16 +20,18 @@ from django.conf import settings
 from django.core.cache import cache
 
 from assistant import web
+from assistant.openings import OPENINGS
 
-# Under the 30 seconds gunicorn gives a request.
-TIMEOUT_SECONDS = 20
+# Of the whole answer. The last wait may start just before it ends, so a request takes at most
+# twice this: under the life of the turn and the 30 seconds of gunicorn.
+TIMEOUT_SECONDS = 10
 ANSWER_MAX_BYTES = 100_000
 # Seconds of rest for each second used, so one person gets at most a quarter of its time.
 REST_FACTOR = 3
 _SHAPE = {
     "type": "object",
-    "properties": {"texto": {"type": "string"}},
-    "required": ["texto"],
+    "properties": {"tono": {"type": "string", "enum": list(OPENINGS)}},
+    "required": ["tono"],
 }
 _TURN = "assistant:model-turn"
 _REST = "assistant:model-rest:{}"
@@ -43,15 +45,15 @@ class ModelUnavailable(Exception):
         self.reason = reason
 
 
-def write(messages, user_id):
-    """Send `messages` for a person and return the text of the answer."""
+def choose(messages, user_id):
+    """Send `messages` for a person and return the opening it picks, a key of `OPENINGS`."""
     # Ollama also lists models that run on its own servers; their name ends in "cloud".
     if settings.ASSISTANT_MODEL_NAME.lower().endswith("cloud"):
         raise ModelUnavailable
     if cache.get(_REST.format(user_id)):
         raise ModelUnavailable("resting")
     mine = secrets.token_hex(8)
-    if not cache.add(_TURN, mine, TIMEOUT_SECONDS + 5):
+    if not cache.add(_TURN, mine, TIMEOUT_SECONDS * 2 + 5):
         raise ModelUnavailable("busy")
     start = time.monotonic()
     try:
@@ -72,7 +74,7 @@ def _ask(messages):
         "think": False,
         "format": _SHAPE,
         "keep_alive": "5m",
-        "options": {"temperature": 0.2, "num_predict": 200, "num_ctx": 2048},
+        "options": {"temperature": 0.2, "num_predict": 20, "num_ctx": 2048},
     }
     request = urllib.request.Request(
         f"{settings.ASSISTANT_MODEL_URL}/api/chat",
@@ -80,13 +82,21 @@ def _ask(messages):
         headers={"Content-Type": "application/json"},
     )
     try:
-        # No proxy and no redirect: what a customer wrote stays on this machine. The answer comes
-        # whole, not in a stream, so the timeout of the wait is the timeout of the answer.
+        # No proxy and no redirect: what a customer wrote stays on this machine.
+        until = time.monotonic() + TIMEOUT_SECONDS
         with web.opener().open(request, timeout=TIMEOUT_SECONDS) as response:
-            data = json.loads(response.read(ANSWER_MAX_BYTES))
-        text = json.loads(data["message"]["content"])["texto"]
-    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, RecursionError):
+            data = json.loads(web.read(response, ANSWER_MAX_BYTES, until))
+        tone = json.loads(data["message"]["content"])["tono"]
+    except (
+        web.ReadingFailed,
+        OSError,
+        http.client.HTTPException,
+        ValueError,
+        KeyError,
+        TypeError,
+        RecursionError,
+    ):
         raise ModelUnavailable from None
-    if not isinstance(text, str) or not text.strip():
+    if not isinstance(tone, str) or tone not in OPENINGS:
         raise ModelUnavailable
-    return text
+    return tone

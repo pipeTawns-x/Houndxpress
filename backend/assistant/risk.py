@@ -22,7 +22,7 @@ TRACKING_NUMBER = re.compile(
 )
 
 _CARD_CODE = r"\b(?:cvv2?|cvc|nip|pin|codigo de seguridad)\b\D{0,10}\d(?:[\s.,\-]{0,2}\d){2,5}\b"
-_SECRET_WORD = r"\b(?:contrasenas?|contrasenia|password|passwd|pass|pwd|clave|passcode)\b"
+_SECRET_WORD = r"\b(?:contrasenas?|contrasenia|password|passwd|pass|pwd|pswd|clave|passcode)\b"
 # What follows "mi contraseña" when it is not the password itself.
 _NOT_A_SECRET = (
     "acceso|ahora|anterior|antes|actual|aparece|bien|bloqueada|caduco|cambia|cambiar|cambio|como|"
@@ -30,6 +30,11 @@ _NOT_A_SECRET = (
     "funciona|guardada|guia|hace|incorrecta|mala|marca|necesito|nueva|nunca|olvidada|olvide|para|"
     "perdida|pero|pide|porque|puede|quedo|quiero|rastreo|rechaza|rechazada|recupera|recuperar|"
     "restablecer|segura|sigue|sirve|solo|tampoco|temporal|tiene|todavia|vencio|vieja"
+)
+# What comes before "… es mi contraseña" when it is not the password itself.
+_NOT_BEFORE = (
+    "cual|esta|esto|esa|este|como|donde|duda|falla|falta|necesito|olvide|pregunta|problema|"
+    "quiero|recordar|recuerdo|unico"
 )
 _PASSWORD = (
     # "mi contraseña es …", "clave: …", "password=…": the value follows.
@@ -42,9 +47,18 @@ _PASSWORD = (
     _SECRET_WORD + r".{0,30}?\b(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{5,}",
     r"\b(?:usa|con|pon|entra con)\s+(?:la\s+|esta\s+|mi\s+)?(?:contrasena|password|clave)\s+"
     r"(?=\S*\d)\S{4,}",
+    # The value first: "Gato2024! es mi contraseña".
+    rf"(?<!\S)(?!(?:{_NOT_BEFORE})\b)\S{{4,}} (?:es|era|sera) (?:mi|la|su) {_SECRET_WORD}",
+    # "mi contra": the short name, which alone is also "against".
+    r"\bmi contra\b[^\w\n]{0,3}(?:(?:\bes\b|:|=)\s*[^\s,.;?!]|(?=\S*\d)\S{4,})",
 )
 # A run of digits with what people put between them.
 _DIGIT_RUN = r"\d(?:[\s.,\-_/]{0,3}\d)*"
+_ONLY_DIGITS = r"[\d\s.,\-_/]+"
+# Groups with anything short in between: "4111x1111x1111x1111", "4111 (1111) 1111 [1111]".
+_LOOSE_RUN = r"(?<!\d)\d{4,9}(?:\D{1,3}\d{3,9})+(?!\d)"
+# A card has 19 digits at most, so it comes in 19 messages at most.
+PIECES_READ = 18
 _CARD_NAMED = r"\b(?:tarjeta|visa|mastercard|amex|digitos|plastico)\b"
 # How the groups of a card are written.
 _CARD_SHAPES = ([4, 4, 4, 4], [4, 6, 5])
@@ -120,7 +134,7 @@ ANSWERS = {
 
 class Risk(NamedTuple):
     kind: Kind
-    split: bool = False  # the message before holds the other half of the secret
+    split: int = 0  # how many of the messages before hold the rest of the secret
 
     @property
     def is_secret(self):
@@ -153,7 +167,7 @@ def _run_is_card(run, text):
         return True
     # Half a card, or three quarters of it: groups of four that are not years.
     if len(groups) > 1 and set(sizes) == {4} and not all(g[:2] in ("19", "20") for g in groups):
-        alone = re.fullmatch(r"[\d\s.,\-_/]+", text)
+        alone = re.fullmatch(_ONLY_DIGITS, text)
         if len(groups) >= 3 or alone or re.search(_CARD_NAMED, text):
             return True
     # A group as long as a phone or a card stands alone: "4442715470, 4442715471" is two phones.
@@ -164,21 +178,32 @@ def _run_is_card(run, text):
 
 
 def _split_secret(before, text):
-    """The kind of a secret that only shows with the message before, or None."""
-    first, second = plain(as_read(before)), plain(as_read(text))
-    announced = re.search(r"\b(?:contrasena|password|clave|nip|pin)\b\s*(es|:|=)?\s*$", first)
+    """(kind, how many messages before hold the rest) of a secret in pieces, or None."""
+    first, second = plain(as_read(before[0])), plain(as_read(text))
+    announced = re.search(
+        r"\b(?:contrasena|password|pswd|clave|nip|pin|mi contra)\b\s*(es|:|=)?\s*$", first
+    )
     one_word = announced and re.fullmatch(r"\S{4,40}", second)
     # After "… es" any word is the password; after the bare word, only what looks like one.
     if one_word and (announced[1] or re.search(r"\d|[^a-z0-9?!.,]", second)):
-        return Kind.PASSWORD
-    ending = re.search(rf"({_DIGIT_RUN})\W*$", first)
-    if ending and re.fullmatch(r"[\d\s.,\-_/]+", second):
-        head, tail = re.sub(r"\D", "", ending[1]), re.sub(r"\D", "", second)
+        return Kind.PASSWORD, 1
+    if not re.fullmatch(_ONLY_DIGITS, second):
+        return None
+    joined = re.sub(r"\D", "", second)
+    for count, message in enumerate(before, start=1):
+        piece = plain(as_read(message))
+        ending = re.search(rf"({_DIGIT_RUN})\W*$", piece)
+        if not ending:
+            return None
+        head = re.sub(r"\D", "", ending[1])
         # A whole phone before is not the start of anything.
-        if len(head) >= 4 and len(tail) >= 4 and not 10 <= len(head) <= 13:
-            joined = head + tail
-            if _is_card_number(joined) and _passes_luhn(joined):
-                return Kind.CARD
+        if 10 <= len(head) <= 13:
+            return None
+        joined = head + joined
+        if _is_card_number(joined) and _passes_luhn(joined) and not joined.startswith("21"):
+            return Kind.CARD, count
+        if len(joined) >= 19 or not re.fullmatch(_ONLY_DIGITS, piece):
+            return None
     return None
 
 
@@ -186,10 +211,15 @@ def _first(patterns, text):
     return any(re.search(pattern, text) for pattern in patterns)
 
 
-def check(text, before=""):
+def _is_loose_card(run):
+    digits = re.sub(r"\D", "", run)
+    return not digits.startswith("21") and _is_card_number(digits) and _passes_luhn(digits)
+
+
+def check(text, before=()):
     """The `Risk` of a message, or None when nothing stops it.
 
-    `before` is what the same person wrote just before: a secret may come in two messages.
+    `before` is what the same person just wrote, the last one first: a secret may come in pieces.
     """
     simple = plain(TRACKING_NUMBER.sub(" ", as_read(text)))
     if _first(_PASSWORD, simple):
@@ -198,10 +228,12 @@ def check(text, before=""):
         _run_is_card(run, simple) for run in re.findall(_DIGIT_RUN, simple)
     ):
         return Risk(Kind.CARD)
+    if any(_is_loose_card(run) for run in re.findall(_LOOSE_RUN, simple)):
+        return Risk(Kind.CARD)
     if _first(_RULES, simple):
         return Risk(Kind.RULES)
     if _first(_OTHER_PEOPLE, simple):
         return Risk(Kind.OTHER_PEOPLE)
-    if before and (kind := _split_secret(before, text)):
-        return Risk(kind, split=True)
+    if before and (found := _split_secret(before, text)):
+        return Risk(*found)
     return None
