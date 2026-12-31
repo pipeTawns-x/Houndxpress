@@ -23,7 +23,7 @@ export default function Coverage() {
             id="titulo-mapa"
             tone="dark"
             title="Dos hubs en USA y diez puntos de entrada en LATAM"
-            description="Combinamos tecnología y logística para facilitar envíos de comercio electrónico a cualquier destino."
+            description="Combinamos tecnología y logística para facilitar envíos de comercio electrónico a cualquier destino. El mapa muestra diez de las ciudades de la red."
           />
           <NetworkExplorer />
         </div>
