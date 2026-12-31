@@ -40,7 +40,7 @@ def env_int(name: str, default: int, minimum: int = 1) -> int:
     return int(raw)
 
 
-def env_origin(name: str, default: str = "") -> str:
+def env_origin(name: str, default: str = "", *, local_only: bool = False) -> str:
     """An address without path: HTTPS, or plain HTTP only when it stays on this machine."""
     raw = os.environ.get(name, "").strip().rstrip("/") or default
     if not raw:
@@ -56,11 +56,10 @@ def env_origin(name: str, default: str = "") -> str:
         not is_origin
         or "@" in parts.netloc
         or parts.scheme not in {"http", "https"}
-        or (not is_local and parts.scheme == "http")
+        or (not is_local and (local_only or parts.scheme == "http"))
     ):
-        raise ImproperlyConfigured(
-            f"{name} must be an address over HTTPS or on this machine, with no path."
-        )
+        where = "on this machine" if local_only else "over HTTPS or on this machine"
+        raise ImproperlyConfigured(f"{name} must be an address {where}, with no path.")
     return raw
 
 
@@ -235,6 +234,7 @@ REST_FRAMEWORK = {
         "user": "120/minute",
         "public_track": "60/minute",
         "login": "5/minute",
+        "assistant": "20/minute",
     },
     # Identify clients by REMOTE_ADDR. X-Forwarded-For comes from the client, so trusting it
     # would let anyone reset their limit. Set it to the proxy count once deployment adds one.
@@ -251,6 +251,14 @@ ASSISTANT_STALLED_AFTER_DAYS = env_int("HOUND_STALLED_AFTER_DAYS", 3)
 TRACKING_ORIGIN = env_origin("HOUND_TRACKING_ORIGIN", "http://127.0.0.1:8000" if DEBUG else "")
 # A reading older than this is not shown.
 ASSISTANT_PACKAGE_MAX_AGE_MINUTES = env_int("HOUND_PACKAGE_MAX_AGE_MINUTES", 60)
+ASSISTANT_BORDER_MAX_AGE_MINUTES = env_int("HOUND_BORDER_MAX_AGE_MINUTES", 120)
+
+# Ollama on this same machine. Empty: the assistant answers with its rules. A name that ends in
+# "cloud" runs on somebody else's servers, so it is refused.
+ASSISTANT_MODEL_URL = env_origin("HOUND_MODEL_URL", local_only=True)
+ASSISTANT_MODEL_NAME = os.environ.get("HOUND_MODEL_NAME", "").strip() or "qwen3:4b"
+if ASSISTANT_MODEL_NAME.lower().endswith("cloud"):
+    raise ImproperlyConfigured("HOUND_MODEL_NAME must be a model that runs on this machine.")
 
 # Redact public tracking query strings in development access logs too.
 # The production proxy/server must apply the same redaction to its own access log.
