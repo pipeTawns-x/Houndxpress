@@ -448,7 +448,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/pipeTawns-x/Houndxpress.git",
-      "revision": "7e6436b051a0ce7d8ffb71d9f31b2d645dba8c24",
+      "revision": "3c9102113251ae74bbd7e13e1ffa444e5f1c1975",
       "link_mode": "web"
     }
   },
@@ -486,19 +486,19 @@
         {
           "path": "backend/tracking/models.py",
           "line": 169,
-          "end_line": 184,
+          "end_line": 195,
           "label": "Guide y sus campos"
         },
         {
           "path": "backend/tracking/models.py",
-          "line": 191,
-          "end_line": 204,
+          "line": 202,
+          "end_line": 215,
           "label": "CheckConstraint de servicio, formato y etapa"
         },
         {
           "path": "backend/tracking/models.py",
-          "line": 209,
-          "end_line": 251,
+          "line": 220,
+          "end_line": 262,
           "label": "save_base: etapa solo por historial"
         }
       ]
@@ -520,19 +520,19 @@
       "sources": [
         {
           "path": "backend/tracking/models.py",
-          "line": 338,
-          "end_line": 355,
+          "line": 349,
+          "end_line": 366,
           "label": "StatusHistory y unique_stage_per_guide"
         },
         {
           "path": "backend/tracking/models.py",
-          "line": 345,
+          "line": 356,
           "label": "department del autor"
         },
         {
           "path": "backend/tracking/models.py",
-          "line": 367,
-          "end_line": 411,
+          "line": 378,
+          "end_line": 422,
           "label": "save_base valida el prefijo"
         }
       ]
@@ -618,14 +618,14 @@
       "sources": [
         {
           "path": "backend/tracking/models.py",
-          "line": 257,
-          "end_line": 264,
+          "line": 268,
+          "end_line": 275,
           "label": "delete y update bloqueados"
         },
         {
           "path": "backend/tracking/models.py",
-          "line": 266,
-          "end_line": 335,
+          "line": 277,
+          "end_line": 346,
           "label": "bulk_create valida cada guía"
         }
       ]
@@ -682,20 +682,20 @@
       "sources": [
         {
           "path": "backend/tracking/services.py",
-          "line": 49,
-          "end_line": 56,
+          "line": 51,
+          "end_line": 58,
           "label": "record_first_stage"
         },
         {
           "path": "backend/tracking/services.py",
-          "line": 73,
-          "end_line": 120,
-          "label": "advance_guide"
+          "line": 94,
+          "end_line": 140,
+          "label": "update_guide"
         },
         {
           "path": "backend/tracking/admin.py",
-          "line": 47,
-          "end_line": 51,
+          "line": 56,
+          "end_line": 60,
           "label": "el admin usa record_first_stage"
         }
       ]
@@ -717,14 +717,14 @@
       "sources": [
         {
           "path": "backend/tracking/models.py",
-          "line": 417,
-          "end_line": 436,
+          "line": 428,
+          "end_line": 447,
           "label": "StageTransitionAttempt"
         },
         {
           "path": "backend/tracking/services.py",
-          "line": 94,
-          "end_line": 100,
+          "line": 107,
+          "end_line": 115,
           "label": "se crea al rechazar un avance"
         }
       ]
@@ -848,10 +848,10 @@
       "dot": "cyan",
       "title": "Restricciones en la base",
       "items": [
-        "tracking_number: único, 22 caracteres y formato con CheckConstraint (models.py:170-172, :196-199)",
-        "current_stage solo admite las cinco etapas (models.py:200-203)",
-        "Una fila por etapa y guía: unique_stage_per_guide (models.py:354)",
-        "PROTECT impide borrar una guía o un usuario con historial o intentos (models.py:339, :343, :420, :423)"
+        "tracking_number: único, 22 caracteres y formato con CheckConstraint (models.py:170-172, :207-210)",
+        "current_stage solo admite las cinco etapas (models.py:211-214)",
+        "Una fila por etapa y guía: unique_stage_per_guide (models.py:365)",
+        "PROTECT impide borrar una guía o un usuario con historial o intentos (models.py:350, :354, :431, :434)"
       ]
     },
     {
@@ -859,10 +859,10 @@
       "title": "Patrones que el código usa",
       "items": [
         "State, forma simple: Stage y solo la etapa siguiente (models.py:43, :61)",
-        "Template Method del framework: save_base sobrescrito (models.py:209, :367)",
+        "Template Method del framework: save_base sobrescrito (models.py:220, :378)",
         "Compare-and-set, no GoF: UPDATE condicional (models.py:104-108)",
-        "Analogía de Proxy de protección: QuerySet que vigila escrituras (models.py:118, :254)",
-        "Facade: casos de uso sobre las invariantes (services.py:1, :59, :73)",
+        "Analogía de Proxy de protección: QuerySet que vigila escrituras (models.py:118, :265)",
+        "Facade: casos de uso sobre las invariantes (services.py:1, :61, :94)",
         "Value Object: TrackingNumber normaliza y valida (values.py:19-23)"
       ]
     },
@@ -879,8 +879,9 @@
       "title": "Límites conocidos",
       "items": [
         "SQL directo, raw y loaddata saltan las validaciones (models.py:12-16)",
-        "Una guía creada fuera de los servicios no tiene historial y responde 409 (services.py:82-83)",
-        "El historial se valida por orden de inserción (models.py:394)"
+        "Una guía creada fuera de los servicios no tiene historial y responde 409 (services.py:81-82)",
+        "El dueño de cada guía es opcional: Guide.customer (models.py:177-185)",
+        "El historial se valida por orden de inserción (models.py:405)"
       ]
     }
   ]

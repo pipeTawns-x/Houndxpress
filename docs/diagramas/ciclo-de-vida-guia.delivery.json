@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "acf1be52-2804-46f3-a457-09d80788df3f",
+  "receiptId": "a854ff2f-e686-4a27-a640-c5db9611b3aa",
   "status": "current",
   "command": "deliver",
   "type": "lifecycle",
-  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.sbYH1OoVlx/Houndxpress/docs/diagramas/fuentes/ciclo-de-vida-guia.json",
-  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.sbYH1OoVlx/Houndxpress/docs/diagramas/ciclo-de-vida-guia.html",
+  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Dw05j8qeXC/ciclo-de-vida-guia/Houndxpress/docs/diagramas/fuentes/ciclo-de-vida-guia.json",
+  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Dw05j8qeXC/ciclo-de-vida-guia/Houndxpress/docs/diagramas/ciclo-de-vida-guia.html",
   "specification": {
-    "sha256": "c18a2f9ccfbcf68818b5f4cde8c183bb6e9ba0e7ebfc6ab849db37b02b47a288",
-    "bytes": 37426
+    "sha256": "600dcfb02c80034492f6b5ebc8c1a223ee27ac5a8bf9e4e65720327c4fc4cccd",
+    "bytes": 37431
   },
   "artifact": {
-    "sha256": "355b8d556a2236cdb89bd7d968b1755abac30f8702f28dce526a9e5dc024d51c",
-    "bytes": 771035
+    "sha256": "b6d5a457fddbf73cea40f975b8fef9cc7b5d9da4f30810ff919b47acaefa2be7",
+    "bytes": 771041
   }
 }

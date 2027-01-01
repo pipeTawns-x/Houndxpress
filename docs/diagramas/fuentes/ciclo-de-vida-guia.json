@@ -448,7 +448,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/pipeTawns-x/Houndxpress.git",
-      "revision": "7e6436b051a0ce7d8ffb71d9f31b2d645dba8c24",
+      "revision": "3c9102113251ae74bbd7e13e1ffa444e5f1c1975",
       "link_mode": "web"
     }
   },
@@ -480,8 +480,8 @@
         },
         {
           "path": "backend/tracking/models.py",
-          "line": 235,
-          "end_line": 237,
+          "line": 246,
+          "end_line": 248,
           "label": "el alta empieza en recepción"
         },
         {
@@ -601,20 +601,20 @@
       "sources": [
         {
           "path": "backend/tracking/services.py",
-          "line": 49,
-          "end_line": 56,
+          "line": 51,
+          "end_line": 58,
           "label": "record_first_stage"
         },
         {
           "path": "backend/tracking/services.py",
-          "line": 59,
-          "end_line": 70,
+          "line": 61,
+          "end_line": 72,
           "label": "alta por la API"
         },
         {
           "path": "backend/tracking/admin.py",
-          "line": 47,
-          "end_line": 51,
+          "line": 56,
+          "end_line": 60,
           "label": "alta por el admin"
         }
       ]
@@ -630,20 +630,20 @@
       "sources": [
         {
           "path": "backend/tracking/services.py",
-          "line": 80,
+          "line": 75,
           "end_line": 91,
           "label": "motivos del rechazo"
         },
         {
           "path": "backend/tracking/services.py",
-          "line": 94,
-          "end_line": 100,
+          "line": 107,
+          "end_line": 115,
           "label": "registra el intento"
         },
         {
           "path": "backend/tracking/models.py",
-          "line": 417,
-          "end_line": 433,
+          "line": 428,
+          "end_line": 444,
           "label": "StageTransitionAttempt"
         }
       ]
@@ -659,8 +659,8 @@
       "sources": [
         {
           "path": "backend/tracking/services.py",
-          "line": 123,
-          "end_line": 128,
+          "line": 143,
+          "end_line": 148,
           "label": "archive_guide"
         },
         {
@@ -722,8 +722,8 @@
       "dot": "cyan",
       "title": "Regla de avance",
       "items": [
-        "La única etapa válida es la siguiente (services.py:88-91)",
-        "Una guía entregada ya no avanza (services.py:86-87)",
+        "La única etapa válida es la siguiente (services.py:89-90)",
+        "Una guía entregada ya no avanza (services.py:85-86)",
         "El panel solo ofrece el botón de la etapa siguiente"
       ]
     },
@@ -731,18 +731,18 @@
       "dot": "emerald",
       "title": "Historial",
       "items": [
-        "Cada avance agrega un evento con fecha, lugar y área del autor (services.py:110-116)",
-        "Los eventos no se editan ni se borran (models.py:254-264)",
-        "Las fechas se guardan en UTC (settings.py:169-171)"
+        "Cada avance agrega un evento con fecha, lugar y área del autor (services.py:125-132)",
+        "Los eventos no se editan ni se borran (models.py:265-275)",
+        "Las fechas se guardan en UTC (settings.py:221-223)"
       ]
     },
     {
       "dot": "rose",
       "title": "Alta y rechazos",
       "items": [
-        "La API y el admin crean la primera fila con record_first_stage (services.py:64, admin.py:51)",
-        "Salto, retroceso, entregada o archivada: 409 y queda el intento (services.py:80-100)",
-        "Una guía sin historial responde 409 y solo se registra en el log (services.py:82-83, :93)"
+        "La API y el admin crean la primera fila con record_first_stage (services.py:66, admin.py:60)",
+        "Salto, retroceso, entregada o archivada: 409 y queda el intento (services.py:79-115)",
+        "Una guía sin historial responde 409 y solo se registra en el log (services.py:81-82, :108-123)"
       ]
     },
     {
@@ -761,7 +761,7 @@
         "State, forma simple: Stage con cinco valores (models.py:43-48)",
         "Solo la etapa siguiente es válida (models.py:61-69)",
         "UPDATE condicional, compare-and-set, no GoF (models.py:100-115)",
-        "Facade: advance_guide decide, registra y audita (services.py:73-120)",
+        "Facade: update_guide decide, registra y audita (services.py:94-140)",
         "Propuesta: Observer para avisos; todavía no existe"
       ]
     }

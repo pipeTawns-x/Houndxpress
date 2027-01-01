@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "608a19a3-41d8-4081-af52-ec5f5797da57",
+  "receiptId": "69fa5045-61b9-4e70-bcc7-67d588e089ba",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
-  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.sbYH1OoVlx/Houndxpress/docs/diagramas/fuentes/modelo-de-datos.json",
-  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.sbYH1OoVlx/Houndxpress/docs/diagramas/modelo-de-datos.html",
+  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Dw05j8qeXC/modelo-de-datos/Houndxpress/docs/diagramas/fuentes/modelo-de-datos.json",
+  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Dw05j8qeXC/modelo-de-datos/Houndxpress/docs/diagramas/modelo-de-datos.html",
   "specification": {
-    "sha256": "91f9d4331c0a297720045761cd0bb6adbdc1113418c1be77096b1c98b1a38641",
-    "bytes": 39810
+    "sha256": "867cf54388525e8d1512aa7771db06e592e512d2e577798772e032a441415bca",
+    "bytes": 39893
   },
   "artifact": {
-    "sha256": "75834c3fd9af60dc7bdd2da7326caafb10586444b2641f041f0a2ab01633be0e",
-    "bytes": 777287
+    "sha256": "52c88af1c901b12ce2a232ba765e19e40a91c34744224b079ae99fcfd546c877",
+    "bytes": 777379
   }
 }
