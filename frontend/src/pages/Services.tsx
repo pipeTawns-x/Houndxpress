@@ -1,3 +1,5 @@
+import { Drift } from "../components/motion/Drift.tsx";
+import { Reveal } from "../components/motion/Reveal.tsx";
 import { Link } from "react-router";
 import { Check } from "lucide-react";
 import { ButtonLink } from "../components/ui/ButtonLink.tsx";
@@ -19,14 +21,18 @@ function ServiceVisual({ serviceLevel }: { serviceLevel: Service }) {
   const index = SERVICES.findIndex((item) => item.id === serviceLevel.id);
   return (
     <figure className="service-visual">
-      <img
-        src={`/media/${PHOTOS[index] ?? PHOTOS[0]}`}
-        alt={`Imagen ilustrativa de logística para ${serviceLevel.title.toLowerCase()}`}
-        width={1344}
-        height={768}
-        loading="lazy"
-      />
-      <figcaption className="service-visual__caption">{serviceLevel.kicker}</figcaption>
+      <Drift>
+        <img
+          src={`/media/${PHOTOS[index] ?? PHOTOS[0]}`}
+          alt={`Imagen ilustrativa de logística para ${serviceLevel.title.toLowerCase()}`}
+          width={1344}
+          height={768}
+          loading="lazy"
+        />
+      </Drift>
+      <figcaption className="service-visual__caption">
+        {serviceLevel.kicker}
+      </figcaption>
     </figure>
   );
 }
@@ -65,13 +71,20 @@ export default function Services() {
           className="service-block"
         >
           <div className="service-block__layout">
-            <div className={bem("service-block__visual", { last: index % 2 === 1 })}>
+            <div
+              className={bem("service-block__visual", {
+                last: index % 2 === 1,
+              })}
+            >
               <ServiceVisual serviceLevel={serviceLevel} />
             </div>
-            <div className="service-block__copy">
+            <Reveal className="service-block__copy">
               <div className="service-block__intro">
                 <Eyebrow>{serviceLevel.kicker}</Eyebrow>
-                <h2 id={`${serviceLevel.id}-titulo`} className="service-block__title">
+                <h2
+                  id={`${serviceLevel.id}-titulo`}
+                  className="service-block__title"
+                >
                   {serviceLevel.title}
                 </h2>
                 <p className="service-block__lead">{serviceLevel.headline}</p>
@@ -80,16 +93,24 @@ export default function Services() {
                 {serviceLevel.features.map((feature) => (
                   <li key={feature.title} className="service-block__feature">
                     <span className="service-block__feature-icon">
-                      <Check className="service-block__feature-check" strokeWidth={3} aria-hidden="true" />
+                      <Check
+                        className="service-block__feature-check"
+                        strokeWidth={3}
+                        aria-hidden="true"
+                      />
                     </span>
                     <div className="service-block__feature-body">
-                      <h3 className="service-block__feature-title">{feature.title}</h3>
-                      <p className="service-block__feature-text">{feature.text}</p>
+                      <h3 className="service-block__feature-title">
+                        {feature.title}
+                      </h3>
+                      <p className="service-block__feature-text">
+                        {feature.text}
+                      </p>
                     </div>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           </div>
         </Section>
       ))}
@@ -98,9 +119,12 @@ export default function Services() {
         <div className="section__glow section__glow--closing" />
         <div className="services-cta">
           <h2 id="titulo-cierre-servicios" className="services-cta__title">
-            Tu ecommerce merece más que envíos, merece una logística que cuide cada detalle
+            Tu ecommerce merece más que envíos, merece una logística que cuide
+            cada detalle
           </h2>
-          <p className="services-cta__text">Cuéntanos qué servicio necesitas y te respondemos.</p>
+          <p className="services-cta__text">
+            Cuéntanos qué servicio necesitas y te respondemos.
+          </p>
           <ButtonLink to="/contacto" size="lg">
             Contáctanos
           </ButtonLink>

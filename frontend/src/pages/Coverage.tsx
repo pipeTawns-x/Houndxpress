@@ -1,3 +1,4 @@
+import { Reveal } from "../components/motion/Reveal.tsx";
 import { Globe, MapPin } from "lucide-react";
 import { NetworkExplorer } from "../components/home/NetworkExplorer.tsx";
 import { ButtonLink } from "../components/ui/ButtonLink.tsx";
@@ -37,8 +38,8 @@ export default function Coverage() {
             description="Múltiples puntos de entrada y salida del país, con almacenes para reducir costos y tiempos de traslado."
           />
           <ul className="card-grid">
-            {HUBS.map((hub) => (
-              <li key={hub.id} className="hub-card">
+            {HUBS.map((hub, index) => (
+              <Reveal as="li" key={hub.id} index={index} className="hub-card">
                 <span className="hub-card__icon-box">
                   <MapPin className="hub-card__icon" aria-hidden="true" />
                 </span>
@@ -54,7 +55,7 @@ export default function Coverage() {
                     </li>
                   ))}
                 </ul>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>
@@ -68,15 +69,20 @@ export default function Coverage() {
             description="Operamos en Argentina, Brasil, Chile, Colombia y México."
           />
           <ul className="card-grid">
-            {COUNTRIES.map((country) => (
-              <li key={country.name} className="country-card">
+            {COUNTRIES.map((country, index) => (
+              <Reveal
+                as="li"
+                key={country.name}
+                index={index}
+                className="country-card"
+              >
                 <div className="country-card__heading">
                   <Globe className="country-card__icon" aria-hidden="true" />
                   <h3 className="country-card__title">{country.name}</h3>
                 </div>
                 <p className="country-card__status">{country.status}</p>
                 <p className="country-card__text">{country.text}</p>
-              </li>
+              </Reveal>
             ))}
           </ul>
           <ButtonLink to="/contacto" size="lg" className="section__action">

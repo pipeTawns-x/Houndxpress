@@ -4,6 +4,10 @@ import { HeroScenes } from "../components/home/HeroScenes.tsx";
 import { NetworkExplorer } from "../components/home/NetworkExplorer.tsx";
 import { ServiceBento } from "../components/home/ServiceBento.tsx";
 import { StoryJourney } from "../components/home/StoryJourney.tsx";
+import { Drift } from "../components/motion/Drift.tsx";
+import { Magnetic } from "../components/motion/Magnetic.tsx";
+import { Reveal } from "../components/motion/Reveal.tsx";
+import { ScrollWords } from "../components/motion/ScrollWords.tsx";
 import { TrackingSearch } from "../components/tracking/TrackingSearch.tsx";
 import { Accordion, AccordionItem } from "../components/ui/Accordion.tsx";
 import { FaqAnswer } from "../components/ui/FaqAnswer.tsx";
@@ -40,8 +44,14 @@ export default function Home() {
       <section className="network-section" aria-labelledby="titulo-cobertura">
         <div className="container">
           <div className="network-section__heading">
-            <h2 id="titulo-cobertura">Conectamos Estados Unidos y Latinoamérica.</h2>
-            <p>Miami conecta con LATAM. Laredo conecta con México. Una red diseñada para tu ecommerce.</p>
+            <ScrollWords
+              id="titulo-cobertura"
+              text="Conectamos Estados Unidos y Latinoamérica."
+            />
+            <p>
+              Miami conecta con LATAM. Laredo conecta con México. Una red
+              diseñada para tu ecommerce.
+            </p>
             <ButtonLink to="/cobertura" variant="secondary" tone="dark">
               Explorar cobertura <ArrowUpRight size={18} aria-hidden="true" />
             </ButtonLink>
@@ -53,15 +63,17 @@ export default function Home() {
       <section className="freight-about" aria-labelledby="titulo-nosotros">
         <div className="container freight-about__layout">
           <div className="freight-about__image">
-            <img
-              src="/media/inicio-nosotros.webp"
-              width={1344}
-              height={768}
-              loading="lazy"
-              alt="Vista ilustrativa de coordinadores frente a un patio de camiones"
-            />
+            <Drift>
+              <img
+                src="/media/inicio-nosotros.webp"
+                width={1344}
+                height={768}
+                loading="lazy"
+                alt="Vista ilustrativa de coordinadores frente a un patio de camiones"
+              />
+            </Drift>
           </div>
-          <div className="freight-about__copy">
+          <Reveal className="freight-about__copy">
             <h2 id="titulo-nosotros">
               Detrás de cada envío,
               <br />
@@ -70,16 +82,19 @@ export default function Home() {
               que lo hace posible.
             </h2>
             <p>
-              Tecnología, aduanas y comercio exterior en un solo socio. Soluciones logísticas que conectan
-              negocios con el mundo.
+              Tecnología, aduanas y comercio exterior en un solo socio.
+              Soluciones logísticas que conectan negocios con el mundo.
             </p>
             <ButtonLink to="/nosotros" variant="secondary" tone="dark">
               Conoce Hound Express <ArrowUpRight size={18} aria-hidden="true" />
             </ButtonLink>
-          </div>
+          </Reveal>
         </div>
       </section>
-      <section className="freight-support container" aria-labelledby="titulo-preguntas">
+      <section
+        className="freight-support container"
+        aria-labelledby="titulo-preguntas"
+      >
         <div>
           <h2 id="titulo-preguntas">
             Tu envío.
@@ -91,14 +106,19 @@ export default function Home() {
           </Link>
         </div>
         <Accordion>
-          {FEATURED_FAQ_IDS.flatMap((id) => FAQ.find((entry) => entry.id === id) ?? []).map((entry) => (
+          {FEATURED_FAQ_IDS.flatMap(
+            (id) => FAQ.find((entry) => entry.id === id) ?? [],
+          ).map((entry) => (
             <AccordionItem key={entry.id} question={entry.question}>
               <FaqAnswer entry={entry} />
             </AccordionItem>
           ))}
         </Accordion>
       </section>
-      <section className="freight-contact container" aria-labelledby="titulo-contacto">
+      <section
+        className="freight-contact container"
+        aria-labelledby="titulo-contacto"
+      >
         <div>
           <h2 id="titulo-contacto">
             Tu negocio no termina
@@ -106,9 +126,11 @@ export default function Home() {
             en la frontera.
           </h2>
         </div>
-        <ButtonLink to="/contacto" size="lg">
-          Contactar al equipo <ArrowUpRight aria-hidden="true" />
-        </ButtonLink>
+        <Magnetic>
+          <ButtonLink to="/contacto" size="lg">
+            Contactar al equipo <ArrowUpRight aria-hidden="true" />
+          </ButtonLink>
+        </Magnetic>
       </section>
     </>
   );

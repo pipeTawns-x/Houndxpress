@@ -1,3 +1,4 @@
+import { Reveal } from "../components/motion/Reveal.tsx";
 import { useState } from "react";
 import { PageHero } from "../components/ui/PageHero.tsx";
 import { Section, SectionHeader } from "../components/ui/Section.tsx";
@@ -32,21 +33,24 @@ export default function About() {
             title="Tecnología, aduanas y comercio exterior en un solo socio"
             description="Nuestra experiencia nos posiciona como un socio estratégico de referencia en servicios de ecommerce cross border, para empresas nacionales e internacionales que buscan crecer sin fronteras."
           />
-          <div className="philosophy__text">
+          <Reveal className="philosophy__text">
             <p>
-              Incorporamos tecnología propia que da acceso inmediato a la información y garantiza una
-              operación ágil, transparente y eficiente.
+              Incorporamos tecnología propia que da acceso inmediato a la
+              información y garantiza una operación ágil, transparente y
+              eficiente.
             </p>
             <p>
-              Contamos con un equipo altamente calificado, con profundo conocimiento en logística, aduanas y
-              comercio exterior. Operamos en las principales aduanas de Estados Unidos y América Latina.
+              Contamos con un equipo altamente calificado, con profundo
+              conocimiento en logística, aduanas y comercio exterior. Operamos
+              en las principales aduanas de Estados Unidos y América Latina.
             </p>
             <p>
-              Nuestra prioridad es generar valor sostenible para todos nuestros grupos de interés, promoviendo
-              el crecimiento, la rentabilidad y la responsabilidad social, con un compromiso permanente con la
+              Nuestra prioridad es generar valor sostenible para todos nuestros
+              grupos de interés, promoviendo el crecimiento, la rentabilidad y
+              la responsabilidad social, con un compromiso permanente con la
               innovación y el cuidado del medio ambiente.
             </p>
-          </div>
+          </Reveal>
         </div>
       </Section>
 
