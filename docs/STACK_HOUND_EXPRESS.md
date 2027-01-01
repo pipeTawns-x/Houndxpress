@@ -47,7 +47,7 @@ Versiones de `frontend/package-lock.json`; licencia leída del `package.json` de
 | react, react-dom | 19.3.0 | MIT | ejecución |
 | react-router | 7.18.8 | MIT | ejecución |
 | axios | 1.23.0 | MIT | ejecución (cliente de la API) |
-| motion, lenis | 15.0.3, 1.3.32 | MIT | ejecución (animaciones y desplazamiento) |
+| motion, lenis | 15.0.3, 1.3.32 | MIT | ejecución: entradas, portadas y tarjetas del sitio público, y desplazamiento suave (`frontend/src/components/motion/`) |
 | @reduxjs/toolkit, react-redux | 2.13.0, 9.3.0 | MIT | ejecución (estado de las guías; traen redux, redux-thunk, reselect e immer, MIT) |
 | lucide-react | 1.49.0 | ISC | ejecución |
 | @fontsource-variable/inter, @fontsource-variable/plus-jakarta-sans | 5.3.0 | OFL-1.1 | ejecución (tipografías autoalojadas) |

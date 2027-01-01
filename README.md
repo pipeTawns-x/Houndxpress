@@ -29,7 +29,7 @@ Cada fila existe en el repositorio y se verifica en cada push con GitHub Actions
 | Rastreo limitado a 60 números/minuto por IP; muestra ubicaciones del catálogo cerrado y oculta valores antiguos no catalogados | [`backend/tracking/api/throttles.py`](backend/tracking/api/throttles.py), [`backend/tracking/api/serializers.py`](backend/tracking/api/serializers.py) |
 | Configuración por variables de entorno, sin secretos en el repositorio | [`backend/config/settings.py`](backend/config/settings.py), [`backend/core/tests/test_settings.py`](backend/core/tests/test_settings.py) |
 | Dependencias con versiones fijas | [`backend/requirements.txt`](backend/requirements.txt), [`backend/uv.lock`](backend/uv.lock) |
-| Lint y 341 pruebas de backend en Linux (Python 3.10 y 3.12) y Windows; lint, typecheck, build y 357 pruebas de frontend | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Lint y 341 pruebas de backend en Linux (Python 3.10 y 3.12) y Windows; lint, typecheck, build y 362 pruebas de frontend | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | Web en React, TypeScript, Redux y Sass BEM: sitio público, rastreo real, acceso de personal y panel protegido | [`frontend/`](frontend/) |
 | Todo en Docker: web, API, lectores, pruebas y herramientas | [`docker-compose.yml`](docker-compose.yml) |
 
@@ -186,7 +186,7 @@ Abre <http://localhost:5173/>. Para entrar al panel, desde `backend/` carga los 
 
 Con Docker no hace falta nada de esto: ver [Inicio rápido](#con-docker-recomendado).
 
-Verificación del frontend: `npm test` (357 pruebas), `npm run typecheck`, `npm run lint` y `npm run build`.
+Verificación del frontend: `npm test` (362 pruebas), `npm run typecheck`, `npm run lint` y `npm run build`.
 
 Las imágenes y el video son propios e ilustrativos: no son fotos reales de Hound Express. Su origen está en [`docs/imagenes-del-sitio.md`](docs/imagenes-del-sitio.md).
 

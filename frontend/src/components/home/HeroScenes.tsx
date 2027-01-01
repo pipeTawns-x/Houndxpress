@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import { SCENES } from "../../content/scenes.ts";
 import { useMediaQuery } from "../../hooks/useMediaQuery.ts";
+import { HeroMedia } from "../motion/HeroMedia.tsx";
 import { bem } from "../../lib/bem.ts";
 
 const media = (name: string) => `/media/${name}.webp`;
@@ -14,7 +15,10 @@ const media = (name: string) => `/media/${name}.webp`;
  */
 export function HeroScenes({ children }: { children?: ReactNode }) {
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const [{ index, previous }, setScene] = useState<{ index: number; previous: number | null }>({
+  const [{ index, previous }, setScene] = useState<{
+    index: number;
+    previous: number | null;
+  }>({
     index: 0,
     previous: null,
   });
@@ -27,7 +31,9 @@ export function HeroScenes({ children }: { children?: ReactNode }) {
 
   const show = (next: number) => {
     setScene((current) =>
-      current.index === next ? current : { index: next, previous: current.index },
+      current.index === next
+        ? current
+        : { index: next, previous: current.index },
     );
   };
 
@@ -61,7 +67,8 @@ export function HeroScenes({ children }: { children?: ReactNode }) {
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const step =
+      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (step === 0) return;
     event.preventDefault();
     const next = (index + step + SCENES.length) % SCENES.length;
@@ -73,8 +80,13 @@ export function HeroScenes({ children }: { children?: ReactNode }) {
   const current = SCENES[index];
 
   return (
-    <section ref={root} className="scenes" aria-label="Escenas de servicio" data-playing={playing}>
-      <div className="scenes__media" aria-hidden="true">
+    <section
+      ref={root}
+      className="scenes"
+      aria-label="Escenas de servicio"
+      data-playing={playing}
+    >
+      <HeroMedia hero={root} className="scenes__media">
         {SCENES.map((item, position) => (
           <div
             key={item.image}
@@ -97,7 +109,7 @@ export function HeroScenes({ children }: { children?: ReactNode }) {
             ) : null}
           </div>
         ))}
-      </div>
+      </HeroMedia>
       <div className="container scenes__inner">
         {children}
         <div className="scenes__switcher">
@@ -118,11 +130,20 @@ export function HeroScenes({ children }: { children?: ReactNode }) {
                   setPaused(!paused);
                 }}
               >
-                {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                {paused ? (
+                  <Play size={16} aria-hidden="true" />
+                ) : (
+                  <Pause size={16} aria-hidden="true" />
+                )}
               </button>
             )}
           </div>
-          <div className="scenes__thumbs" role="group" aria-label="Elegir escena" onKeyDown={onKeyDown}>
+          <div
+            className="scenes__thumbs"
+            role="group"
+            aria-label="Elegir escena"
+            onKeyDown={onKeyDown}
+          >
             {SCENES.map((item, position) => (
               <button
                 key={item.image}
@@ -137,10 +158,19 @@ export function HeroScenes({ children }: { children?: ReactNode }) {
                   choose(position);
                 }}
               >
-                <img src={media(`${item.image}-720`)} alt="" width={720} height={411} />
+                <img
+                  src={media(`${item.image}-720`)}
+                  alt=""
+                  width={720}
+                  height={411}
+                />
                 <span>{item.title}</span>
                 {position === index ? (
-                  <span ref={progress} className="scenes__progress" data-testid="scene-progress" />
+                  <span
+                    ref={progress}
+                    className="scenes__progress"
+                    data-testid="scene-progress"
+                  />
                 ) : null}
               </button>
             ))}

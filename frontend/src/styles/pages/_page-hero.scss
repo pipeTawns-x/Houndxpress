@@ -11,6 +11,7 @@ $-expo: cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: flex-end;
   min-height: max(30rem, 70svh);
+  overflow: clip;
   background: $color-navy-950;
   color: $color-white;
 
