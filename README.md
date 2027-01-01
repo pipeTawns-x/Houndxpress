@@ -221,7 +221,7 @@ Con `DJANGO_DEBUG=false` el proyecto no arranca si falta alguna de las dos últi
 
 ## Diagramas
 
-Los cuatro diagramas son interactivos (archivos HTML autónomos) y se generan con [Archify](https://github.com/tt-a1i/archify). Aquí se muestran sus vistas previas; el detalle, los patrones con `archivo:línea` y cómo regenerarlos están en [`docs/diagramas/`](docs/diagramas/README.md).
+Los diagramas son interactivos (archivos HTML autónomos) y se generan con [Archify](https://github.com/tt-a1i/archify). Aquí se muestran sus vistas previas; el detalle, los patrones con `archivo:línea` y cómo regenerarlos están en [`docs/diagramas/`](docs/diagramas/README.md).
 
 **Arquitectura** ([`arquitectura.html`](docs/diagramas/arquitectura.html))
 
