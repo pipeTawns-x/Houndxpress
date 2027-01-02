@@ -5,7 +5,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 status=0
-for html in arquitectura modelo-de-datos ciclo-de-vida-guia secuencia-consultas; do
+for html in arquitectura modelo-de-datos ciclo-de-vida-guia secuencia-consultas asistente docker; do
   if [ ! -f "img/$html.png" ]; then
     echo "missing preview: img/$html.png"
     status=1
