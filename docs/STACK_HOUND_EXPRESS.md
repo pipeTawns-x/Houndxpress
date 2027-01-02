@@ -26,6 +26,8 @@ Ninguna dependencia es copyleft. El repositorio no incluye licencia propia hasta
 | Django | BSD-3-Clause | ejecución |
 | djangorestframework | BSD-3-Clause | ejecución |
 | python-dotenv | BSD-3-Clause | ejecución |
+| gunicorn | MIT | ejecución, solo en la imagen de producción |
+| whitenoise | MIT | ejecución, solo en la imagen de producción (archivos estáticos) |
 | asgiref | BSD-3-Clause | ejecución (dependencia de Django) |
 | sqlparse | BSD | ejecución (dependencia de Django) |
 | typing-extensions | PSF-2.0 | ejecución, solo Python anterior a 3.11 |

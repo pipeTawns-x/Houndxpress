@@ -17,6 +17,7 @@ from tracking.api.serializers import (
     HistorySerializer,
     PublicGuideSerializer,
     TrackQuerySerializer,
+    UpdateGuideSerializer,
 )
 from tracking.api.throttles import PublicTrackThrottle
 
@@ -52,11 +53,18 @@ class GuideViewSet(ContractResponseMixin, viewsets.ViewSet):
         return Response(GuideSerializer(services.get_guide(tracking_number)).data)
 
     def update(self, request, tracking_number):
+        return self._apply(request, tracking_number, UpdateGuideSerializer, partial=True)
+
+    @action(detail=True, methods=["post"])
+    def advance(self, request, tracking_number):
+        return self._apply(request, tracking_number, AdvanceGuideSerializer)
+
+    def _apply(self, request, tracking_number, serializer_class, **options):
         # Resolver primero garantiza 404 para un número inexistente, incluso sin payload.
         services.get_guide(tracking_number)
-        serializer = AdvanceGuideSerializer(data=request.data)
+        serializer = serializer_class(data=request.data, **options)
         serializer.is_valid(raise_exception=True)
-        guide = services.advance_guide(tracking_number, serializer.validated_data, request.user)
+        guide = services.update_guide(tracking_number, serializer.validated_data, request.user)
         return Response(GuideSerializer(guide).data)
 
     def destroy(self, request, tracking_number):
