@@ -1,0 +1,30 @@
+/* Página pública de estado. Los colores son los de frontend/src/styles/abstracts. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f6f8fb;
+  color: #0f172a;
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: inherit; }
+a:focus-visible { outline: 3px solid currentcolor; outline-offset: 3px; }
+
+.top { padding: 1.25rem; background: #0b1426; color: #ffffff; font-weight: 700; }
+.top a { text-decoration: none; }
+
+main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem; }
+h1 { margin: 0 0 0.5rem; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 2rem 0 0.5rem; font-size: 1.125rem; }
+
+.number { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stage { margin: 1.5rem 0; font-size: 1.5rem; font-weight: 700; }
+
+dl { display: grid; gap: 1rem; margin: 0; }
+dt { font-size: 0.875rem; }
+dd { margin: 0; font-weight: 600; }
+
+ol { margin: 0; padding: 0; list-style: none; }
+li { padding: 0.75rem 0; border-top: 1px solid #e2e8f0; }
+li span { display: block; }

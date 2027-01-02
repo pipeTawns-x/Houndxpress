@@ -6,12 +6,13 @@
       "tracking_number": "2148302917560231",
       "origin": "Miami, FL",
       "destination": "Ciudad de M\u00e9xico",
-      "recipient": "Mariana Ortega Villase\u00f1or",
+      "recipient": "Destinatario de demostraci\u00f3n",
       "service_level": "priority",
       "current_stage": "cargo_received",
       "is_archived": false,
       "created_at": "2026-10-05T14:10:00Z",
-      "updated_at": "2026-10-05T14:10:00Z"
+      "updated_at": "2026-10-05T14:10:00Z",
+      "description": "Paquete de ecommerce"
     }
   },
   {
@@ -19,14 +20,15 @@
     "pk": 2,
     "fields": {
       "tracking_number": "2160715480239854",
-      "origin": "Houston, TX",
+      "origin": "Laredo, TX",
       "destination": "Monterrey, NL",
-      "recipient": "H\u00e9ctor Salinas Garza",
+      "recipient": "Destinatario de demostraci\u00f3n",
       "service_level": "standard",
       "current_stage": "vehicle_released",
       "is_archived": false,
       "created_at": "2026-10-02T09:30:00Z",
-      "updated_at": "2026-10-03T08:20:00Z"
+      "updated_at": "2026-10-03T08:20:00Z",
+      "description": "Carga general"
     }
   },
   {
@@ -34,14 +36,15 @@
     "pk": 3,
     "fields": {
       "tracking_number": "2175529046813377",
-      "origin": "Los \u00c1ngeles, CA",
+      "origin": "Miami, FL",
       "destination": "Guadalajara, JAL",
-      "recipient": "Valeria Dom\u00ednguez R\u00edos",
+      "recipient": "Destinatario de demostraci\u00f3n",
       "service_level": "priority",
       "current_stage": "vehicle_in_transit",
       "is_archived": false,
       "created_at": "2026-10-01T10:05:00Z",
-      "updated_at": "2026-10-03T21:45:00Z"
+      "updated_at": "2026-10-03T21:45:00Z",
+      "description": "Carga perecedera"
     }
   },
   {
@@ -51,12 +54,13 @@
       "tracking_number": "2183396152704418",
       "origin": "Miami, FL",
       "destination": "Ciudad de M\u00e9xico",
-      "recipient": "Rodrigo Esquivel Montes",
+      "recipient": "Destinatario de demostraci\u00f3n",
       "service_level": "standard",
       "current_stage": "cargo_delivered",
       "is_archived": true,
       "created_at": "2026-10-01T08:15:00Z",
-      "updated_at": "2026-10-04T16:25:00Z"
+      "updated_at": "2026-10-04T16:25:00Z",
+      "description": "Carga general"
     }
   },
   {
@@ -79,7 +83,7 @@
       "stage": "cargo_received",
       "timestamp": "2026-10-02T09:30:00Z",
       "updated_by": null,
-      "location": "Almac\u00e9n Houston, TX",
+      "location": "Almac\u00e9n Laredo, TX",
       "note": "Carga recibida y registrada."
     }
   },
@@ -91,7 +95,7 @@
       "stage": "vehicle_loaded",
       "timestamp": "2026-10-02T15:45:00Z",
       "updated_by": null,
-      "location": "Almac\u00e9n Houston, TX",
+      "location": "Almac\u00e9n Laredo, TX",
       "note": "Carga asignada y cargada en el veh\u00edculo."
     }
   },
@@ -103,7 +107,7 @@
       "stage": "vehicle_released",
       "timestamp": "2026-10-03T08:20:00Z",
       "updated_by": null,
-      "location": "Laredo, TX",
+      "location": "Nuevo Laredo, Tamps.",
       "note": "Veh\u00edculo liberado en el cruce fronterizo."
     }
   },
@@ -115,7 +119,7 @@
       "stage": "cargo_received",
       "timestamp": "2026-10-01T10:05:00Z",
       "updated_by": null,
-      "location": "Almac\u00e9n Los \u00c1ngeles, CA",
+      "location": "Almac\u00e9n Miami, FL",
       "note": "Carga recibida y registrada."
     }
   },
@@ -127,7 +131,7 @@
       "stage": "vehicle_loaded",
       "timestamp": "2026-10-01T18:30:00Z",
       "updated_by": null,
-      "location": "Almac\u00e9n Los \u00c1ngeles, CA",
+      "location": "Almac\u00e9n Miami, FL",
       "note": "Carga asignada y cargada en el veh\u00edculo."
     }
   },
