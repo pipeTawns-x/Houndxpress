@@ -45,6 +45,10 @@ export interface Guide {
   origin: string;
   destination: string;
   recipient: string;
+  /** Usuario de la cuenta cliente dueña del envío; solo lo ve el personal. */
+  customer?: string | null;
+  /** Qué se envía. */
+  description?: string;
   serviceLevel: ServiceLevel;
   createdAt: string;
   currentStatus: StageCode;
@@ -58,6 +62,8 @@ export interface NewGuideInput {
   destination: string;
   recipient: string;
   serviceLevel: ServiceLevel;
+  customer?: string;
+  description?: string;
 }
 
 export interface AdvanceInput {

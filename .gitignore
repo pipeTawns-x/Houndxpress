@@ -42,4 +42,3 @@ build/
 .atl/
 # Spec-driven artifacts stay local to the working session.
 openspec/
-

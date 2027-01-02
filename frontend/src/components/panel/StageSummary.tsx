@@ -12,9 +12,9 @@ const STAGE_TONES: Record<StageCode, string> = {
   cargo_delivered: "delivered",
 };
 
-/** Resumen del panel: total, en tránsito (etapas 1 a 4), entregadas y distribución por etapa. */
+/** Resumen del panel: total, activas (etapas 1 a 4), en tránsito (etapa 4), entregadas y distribución por etapa. */
 export function StageSummary({ guides }: { guides: readonly Guide[] }) {
-  const { total, delivered, byStage: counts } = summarizeGuides(guides);
+  const { total, delivered, inTransit, byStage: counts } = summarizeGuides(guides);
 
   return (
     <section aria-labelledby="resumen" className="stage-summary">
@@ -24,6 +24,7 @@ export function StageSummary({ guides }: { guides: readonly Guide[] }) {
       <div className="stage-summary__stats">
         <StatCard value={String(total)} label="Guías en total" />
         <StatCard value={String(total - delivered)} label="Activas" description="Etapas 1 a 4" />
+        <StatCard value={String(inTransit)} label="En tránsito" description="Etapa 4" />
         <StatCard value={String(delivered)} label="Entregadas" description="Etapa 5" />
       </div>
 

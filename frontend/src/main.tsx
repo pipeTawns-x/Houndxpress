@@ -9,6 +9,15 @@ import { App } from "./App.tsx";
 import { guideRepository } from "./services/index.ts";
 import { createAppStore } from "./store/index.ts";
 
+// Una foto que no carga deja su hueco limpio: sin icono roto ni texto encima del diseño.
+document.addEventListener(
+  "error",
+  (event) => {
+    if (event.target instanceof HTMLImageElement) event.target.classList.add("img-failed");
+  },
+  true,
+);
+
 const root = document.getElementById("root");
 if (!root) {
   throw new Error("No se encontró el elemento #root.");

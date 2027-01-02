@@ -51,7 +51,7 @@ Reglas:
 - Retícula de 4 px. Secciones: 80 px de relleno vertical en escritorio y 56 px en móvil. Contenedor de 1200 px con 16 px de margen lateral en móvil.
 - Radios: 12 px (controles), 16 px (tarjetas), 24 px (bloques grandes y héroe), completo para insignias.
 - Sombras: suave (`0 1px 2px` + `0 8px 24px` con marino al 6–8%). Sin sombras duras.
-- Movimiento: 150–250 ms, `ease-out`. Aparición suave de secciones y trazado de rutas en el héroe. Todo se apaga con `prefers-reduced-motion: reduce`.
+- Movimiento: las respuestas a pulsaciones duran 150–250 ms con `ease-out`; las transiciones de escena y el movimiento ligado al scroll siguen la tabla de [05 · Dirección visual animada](05-direccion-visual-animada.md). Todo se apaga con `prefers-reduced-motion: reduce`.
 - Foco: anillo de 3 px `aqua-500` con separación de 2 px, visible siempre con teclado.
 
 ## 4. Componentes

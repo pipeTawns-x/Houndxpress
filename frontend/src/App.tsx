@@ -10,6 +10,7 @@ import Contact from "./pages/Contact.tsx";
 import Coverage from "./pages/Coverage.tsx";
 import Faq from "./pages/Faq.tsx";
 import Home from "./pages/Home.tsx";
+import MyShipments from "./pages/MyShipments.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Services from "./pages/Services.tsx";
 import Tracking from "./pages/Tracking.tsx";
@@ -42,6 +43,7 @@ export function App() {
             <Route path="preguntas" element={<Faq />} />
             <Route path="contacto" element={<Contact />} />
             <Route path="acceso" element={<Access />} />
+            <Route path="mis-envios" element={<MyShipments />} />
             {env.isDevelopment && Designs ? <Route path="disenos" element={<Designs />} /> : null}
             <Route path="*" element={<NotFound />} />
           </Route>

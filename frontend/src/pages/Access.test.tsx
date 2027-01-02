@@ -26,7 +26,7 @@ it("logs in with CSRF and enters the panel only after me confirms staff", async 
   );
   await user.type(screen.getByLabelText("Usuario"), "ana");
   await user.type(screen.getByLabelText("Contraseña"), "secret");
-  await user.click(screen.getByRole("button", { name: "Entrar al panel" }));
+  await user.click(screen.getByRole("button", { name: "Entrar" }));
   expect(await screen.findByText("Panel privado")).toBeInTheDocument();
   expect(calls.map(([url]) => url)).toEqual([
     "/api/v1/auth/csrf/",
@@ -54,7 +54,7 @@ it("shows a login rejection without entering a private screen", async () => {
   );
   await user.type(screen.getByLabelText("Usuario"), "ana");
   await user.type(screen.getByLabelText("Contraseña"), "wrong");
-  await user.click(screen.getByRole("button", { name: "Entrar al panel" }));
+  await user.click(screen.getByRole("button", { name: "Entrar" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Recarga la página o vuelve a iniciar sesión.");
-  expect(screen.getByRole("button", { name: "Entrar al panel" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled();
 });

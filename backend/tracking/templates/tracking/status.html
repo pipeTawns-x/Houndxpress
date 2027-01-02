@@ -1,0 +1,31 @@
+{% extends "tracking/status_base.html" %}
+{% block title %}{{ guide.stage_label }}{% endblock %}
+{% block content %}
+{# Los atributos data-* son lo que lee assistant/package_reader.py. #}
+<article data-package="{{ guide.number }}">
+  <h1>Estado de la guía</h1>
+  <p class="number">{{ guide.number }}</p>
+  <p class="stage" data-stage="{{ guide.stage }}">{{ guide.stage_label }}</p>
+  <dl>
+    <div>
+      <dt>Última ubicación</dt>
+      <dd>{% if guide.location %}<span data-last-location>{{ guide.location }}</span>{% else %}Sin ubicación registrada{% endif %}</dd>
+    </div>
+    {% if guide.moved_at %}
+    <div>
+      <dt>Último movimiento</dt>
+      <dd><time data-last-movement datetime="{{ guide.moved_at.isoformat }}">{{ guide.moved_at|date:"j \d\e F \d\e Y, H:i"|lower }} UTC</time></dd>
+    </div>
+    {% endif %}
+  </dl>
+  <h2>Historial</h2>
+  <ol>
+    {% for step in guide.history %}
+    <li>
+      <strong>{{ step.label }}</strong>
+      <span>{{ step.at|date:"j \d\e F \d\e Y, H:i"|lower }} UTC{% if step.location %} · {{ step.location }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</article>
+{% endblock %}

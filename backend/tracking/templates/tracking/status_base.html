@@ -1,0 +1,16 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Estado de una guía{% endblock %} | Hound Express</title>
+  <link rel="stylesheet" href="{% static 'tracking/status.css' %}">
+</head>
+<body>
+  <header class="top"><a href="/">Hound Express</a></header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

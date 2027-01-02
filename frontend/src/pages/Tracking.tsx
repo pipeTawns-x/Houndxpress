@@ -6,7 +6,8 @@ import { TrackingNotFound } from "../components/tracking/TrackingNotFound.tsx";
 import { TrackingSearch } from "../components/tracking/TrackingSearch.tsx";
 import { Button } from "../components/ui/Button.tsx";
 
-import { Container, PageHeader } from "../components/ui/Section.tsx";
+import { PageHero } from "../components/ui/PageHero.tsx";
+import { Container } from "../components/ui/Section.tsx";
 import { formatGuideNumber } from "../domain/index.ts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.ts";
 import { useGuideLookup } from "../hooks/useGuideLookup.ts";
@@ -59,14 +60,13 @@ export default function Tracking() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Rastreo"
+      <PageHero
+        image="cabecera-rastreo"
+        layout="center"
         title="Rastrea tu paquete"
         description="Escribe tu número de guía y mira en cuál de las cinco etapas va tu envío."
-      />
-
-      <Container className="tracking-page">
-        <div className="tracking-page__search">
+      >
+        <div className="tracking-page__search page-hero__card">
           <TrackingSearch
             initialValue={numbers.map(formatGuideNumber).join("\n")}
             onSearch={(found) => {
@@ -74,10 +74,9 @@ export default function Tracking() {
             }}
           />
         </div>
+      </PageHero>
 
-        {/* Antes de buscar, las guías de ejemplo invitan a probar; después, primero va el resultado. */}
-
-
+      <Container className="tracking-page">
         <section aria-labelledby="resultados" aria-live="polite" className="tracking-page__results">
           {lookup.status === "idle" ? (
             <div className="empty-state">

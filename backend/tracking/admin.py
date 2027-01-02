@@ -28,12 +28,16 @@ class GuideAdmin(admin.ModelAdmin):
         "origin",
         "destination",
         "recipient",
+        "customer",
         "current_stage",
         "is_archived",
         "created_at",
     ]
-    search_fields = ["tracking_number", "recipient"]
+    search_fields = ["tracking_number", "recipient", "customer__username"]
     list_filter = ["current_stage", "is_archived"]
+    list_select_related = ["customer"]
+    # Una lista desplegable no incluye a los clientes dados de baja: al guardar, los quitaría.
+    raw_id_fields = ["customer"]
     inlines = [StatusHistoryInline]
     readonly_fields = ["created_at", "updated_at"]
 

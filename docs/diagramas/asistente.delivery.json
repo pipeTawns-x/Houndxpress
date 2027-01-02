@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3b56a740-cc09-4a1e-8958-89122e95221e",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/asistente/Houndxpress/docs/diagramas/fuentes/asistente.json",
+  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/asistente/Houndxpress/docs/diagramas/asistente.html",
+  "specification": {
+    "sha256": "3de88007750c0bdf74796e42ca476837cda4d0dc7f38e1e3cdebfe93b7482869",
+    "bytes": 37203
+  },
+  "artifact": {
+    "sha256": "ef9351bcad1b6b563a273f29f0b2582c1f458a5772c53f56460fb7400f5d5db0",
+    "bytes": 769803
+  }
+}

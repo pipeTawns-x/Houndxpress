@@ -1,3 +1,4 @@
+import { OrderNote } from "./OrderNote.tsx";
 import { Link } from "react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, CircleAlert, History, SearchX } from "lucide-react";
@@ -27,13 +28,33 @@ export interface GuidesTableProps {
 
 type Notice = { kind: "ok" | "error"; text: string };
 
+type Sort = "recent" | "oldest" | "destination";
+
+const SORTS: Record<Sort, { label: string; caption: string; compare: (a: Guide, b: Guide) => number }> = {
+  recent: {
+    label: "Más recientes",
+    caption: "de la más reciente a la más antigua",
+    compare: (a, b) => Date.parse(lastUpdate(b)) - Date.parse(lastUpdate(a)),
+  },
+  oldest: {
+    label: "Más antiguas",
+    caption: "de la más antigua a la más reciente",
+    compare: (a, b) => Date.parse(lastUpdate(a)) - Date.parse(lastUpdate(b)),
+  },
+  destination: {
+    label: "Destino (A a Z)",
+    caption: "por destino",
+    compare: (a, b) => a.destination.localeCompare(b.destination, "es"),
+  },
+};
+
 function matchesQuery(guide: Guide, query: string): boolean {
   const text = query.trim();
   if (text === "") return true;
   const byNumber = normalizeGuideNumber(text);
   return (
     (byNumber !== "" && guide.trackingNumber.includes(byNumber)) ||
-    foldText(guide.recipient).includes(foldText(text)) ||
+    foldText(`${guide.recipient} ${guide.description ?? ""} ${guide.customer ?? ""}`).includes(foldText(text)) ||
     foldText(guide.destination).includes(foldText(text))
   );
 }
@@ -110,6 +131,8 @@ export function GuidesTable({
   const [query, setQuery] = useState("");
   const [stageFilter, setStageFilter] = useState<StageCode | "all">("all");
   const [location, setLocation] = useState<string>("");
+  const [sort, setSort] = useState<Sort>("recent");
+  const [service, setService] = useState<Guide["serviceLevel"] | "all">("all");
   // Guías con un avance en curso. Es un Set, no un solo número, para que terminar una
   // petición no vuelva a habilitar el botón de otra guía que sigue esperando.
   const [busy, setBusy] = useState<ReadonlySet<string>>(() => new Set());
@@ -124,10 +147,11 @@ export function GuidesTable({
         .filter(
           (guide) =>
             (stageFilter === "all" || guide.currentStatus === stageFilter) &&
+            (service === "all" || guide.serviceLevel === service) &&
             matchesQuery(guide, query),
         )
-        .sort((a, b) => Date.parse(lastUpdate(b)) - Date.parse(lastUpdate(a))),
-    [guides, query, stageFilter],
+        .sort(SORTS[sort].compare),
+    [guides, query, stageFilter, service, sort],
   );
 
   // Al avanzar, la fila sube (orden por última actualización): se devuelve el foco a su botón.
@@ -176,7 +200,7 @@ export function GuidesTable({
     }
   }
 
-  const filtered = query.trim() !== "" || stageFilter !== "all";
+  const filtered = query.trim() !== "" || stageFilter !== "all" || service !== "all";
 
   return (
     <div ref={root} className="guides-table">
@@ -210,6 +234,37 @@ export function GuidesTable({
           ))}
         </Select>
         <Select
+          label="Servicio"
+          required={false}
+          value={service}
+          onChange={(event) => {
+            const value = event.target.value;
+            setService(value === "standard" || value === "priority" ? value : "all");
+          }}
+        >
+          <option value="all">Todos los servicios</option>
+          {(["standard", "priority"] as const).map((level) => (
+            <option key={level} value={level}>
+              {SERVICE_WINDOWS[level].label}
+            </option>
+          ))}
+        </Select>
+        <Select
+          label="Ordenar por"
+          required={false}
+          value={sort}
+          onChange={(event) => {
+            const value = event.target.value;
+            setSort(value === "oldest" || value === "destination" ? value : "recent");
+          }}
+        >
+          {Object.entries(SORTS).map(([value, item]) => (
+            <option key={value} value={value}>
+              {item.label}
+            </option>
+          ))}
+        </Select>
+        <Select
           label="Ubicación del avance"
           required={false}
           hint="Se anota en el historial de cada guía que avances."
@@ -230,8 +285,8 @@ export function GuidesTable({
       <div className="guides-table__feedback">
         <p role="status" className="guides-table__count">
           {filtered
-            ? `${String(visible.length)} de ${String(guides.length)} guías, de la más reciente a la más antigua.`
-            : `${String(guides.length)} guías, de la más reciente a la más antigua.`}
+            ? `${String(visible.length)} de ${String(guides.length)} guías, ${SORTS[sort].caption}.`
+            : `${String(guides.length)} guías, ${SORTS[sort].caption}.`}
         </p>
         <div role="status" aria-live="polite">
           {notice?.kind === "ok" ? (
@@ -266,6 +321,7 @@ export function GuidesTable({
               onClick={() => {
                 setQuery("");
                 setStageFilter("all");
+                setService("all");
               }}
             >
               Quitar filtros
@@ -276,7 +332,7 @@ export function GuidesTable({
         <div className="guides-table__scroll">
           <table className="guides-table__table">
             <caption className="visually-hidden">
-              Guías registradas, de la más reciente a la más antigua
+              Guías registradas, {SORTS[sort].caption}
             </caption>
             <thead className="guides-table__head">
               <tr>
@@ -313,6 +369,7 @@ export function GuidesTable({
                     <span className="guides-table__recipient">
                       {guide.recipient}
                     </span>
+                    <OrderNote guide={guide} />
                   </th>
                   <td className="guides-table__cell guides-table__cell--route">
                     <span className="guides-table__route">
@@ -366,6 +423,7 @@ export function GuidesTable({
                   <span className="guides-table__recipient">
                     {guide.recipient}
                   </span>
+                  <OrderNote guide={guide} />
                 </div>
                 <StageBadge code={guide.currentStatus} />
               </div>

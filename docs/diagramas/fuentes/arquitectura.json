@@ -448,8 +448,8 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/pipeTawns-x/Houndxpress.git",
-      "revision": "59f04705119e8875aea1c4e8ecffb0579b4b48e2",
-      "link_mode": "local-only"
+      "revision": "c2e09e6c101be3793f93cae7b5c29ab9f382391c",
+      "link_mode": "web"
     }
   },
   "components": [
@@ -483,7 +483,7 @@
       "sources": [
         {
           "path": "frontend/src/App.tsx",
-          "line": 25,
+          "line": 26,
           "label": "App: rutas de la SPA"
         },
         {
@@ -494,8 +494,8 @@
         },
         {
           "path": "frontend/src/services/apiClient.ts",
-          "line": 64,
-          "end_line": 101,
+          "line": 66,
+          "end_line": 111,
           "label": "cliente HTTP con sesión y CSRF"
         }
       ]
@@ -516,20 +516,20 @@
       "sources": [
         {
           "path": "frontend/nginx.conf",
-          "line": 23,
-          "end_line": 32,
+          "line": 40,
+          "end_line": 49,
           "label": "nginx reenvía /api, /admin y /static"
         },
         {
           "path": "frontend/vite.config.ts",
           "line": 8,
-          "end_line": 12,
+          "end_line": 13,
           "label": "proxy de Vite"
         },
         {
           "path": "frontend/nginx.conf",
-          "line": 11,
-          "end_line": 14,
+          "line": 28,
+          "end_line": 31,
           "label": "cabeceras y CSP de nginx"
         }
       ]
@@ -550,20 +550,20 @@
       "sources": [
         {
           "path": "backend/config/urls.py",
-          "line": 9,
-          "end_line": 17,
+          "line": 10,
+          "end_line": 21,
           "label": "rutas del proyecto"
         },
         {
           "path": "backend/config/settings.py",
-          "line": 105,
-          "end_line": 113,
+          "line": 151,
+          "end_line": 162,
           "label": "MIDDLEWARE"
         },
         {
           "path": "backend/config/settings.py",
-          "line": 180,
-          "end_line": 207,
+          "line": 244,
+          "end_line": 278,
           "label": "REST_FRAMEWORK"
         }
       ]
@@ -584,8 +584,8 @@
       "sources": [
         {
           "path": "backend/config/settings.py",
-          "line": 136,
-          "end_line": 143,
+          "line": 185,
+          "end_line": 192,
           "label": "SQLite en DATABASES"
         }
       ]
@@ -612,15 +612,15 @@
         },
         {
           "path": "backend/tracking/services.py",
-          "line": 59,
-          "end_line": 70,
+          "line": 61,
+          "end_line": 72,
           "label": "create_guide"
         },
         {
           "path": "backend/tracking/services.py",
-          "line": 73,
-          "end_line": 120,
-          "label": "advance_guide"
+          "line": 94,
+          "end_line": 140,
+          "label": "update_guide"
         }
       ]
     },
@@ -653,8 +653,8 @@
         },
         {
           "path": "backend/config/urls.py",
-          "line": 11,
-          "end_line": 12,
+          "line": 12,
+          "end_line": 13,
           "label": "ruta antes de admin.site.urls"
         }
       ]
@@ -681,6 +681,35 @@
           "label": "HealthView con AllowAny"
         }
       ]
+    },
+    {
+      "id": "assistant",
+      "type": "backend",
+      "label": "assistant.services",
+      "sublabel": "pedidos de cada cliente",
+      "pos": [
+        1110,
+        440
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "Facade",
+      "sources": [
+        {
+          "path": "backend/assistant/services.py",
+          "line": 154,
+          "end_line": 173,
+          "label": "answer"
+        },
+        {
+          "path": "backend/assistant/selectors.py",
+          "line": 14,
+          "end_line": 22,
+          "label": "solo las guías de la cuenta"
+        }
+      ]
     }
   ],
   "boundaries": [
@@ -700,7 +729,8 @@
         "db",
         "services",
         "login_limit",
-        "health"
+        "health",
+        "assistant"
       ]
     }
   ],
@@ -716,13 +746,21 @@
       "id": "spa-proxy",
       "from": "spa",
       "to": "proxy",
-      "label": "fetch /api"
+      "label": "Axios /api"
     },
     {
       "id": "proxy-api",
       "from": "proxy",
       "to": "api",
       "label": "HTTP :8000"
+    },
+    {
+      "id": "api-assistant",
+      "from": "api",
+      "to": "assistant",
+      "label": "mensajes",
+      "fromSide": "bottom",
+      "toSide": "left"
     },
     {
       "id": "api-db",
@@ -781,8 +819,8 @@
       "items": [
         "Guías e historial que no se edita ni se borra; los rechazos se auditan",
         "API: guías, avance, historial, archivo, resumen, rastreo público y sesión",
-        "Las guías exigen personal; salud, rastreo público y acceso son públicos",
-        "El admin crea guías con la misma primera etapa (admin.py:47-51, services.py:49-56)"
+        "Las guías exigen personal y cada cliente ve solo las suyas; salud, rastreo público y acceso son públicos",
+        "El admin crea guías con la misma primera etapa (admin.py:56-60, services.py:51-58)"
       ]
     },
     {
@@ -792,8 +830,8 @@
         "Facade: las vistas solo adaptan HTTP (services.py:1, api/views.py:1)",
         "Repository en el frontend, con dos implementaciones (guideRepository.ts:3-7)",
         "Value Object: TrackingNumber (values.py:19-23)",
-        "Chain of Responsibility, del framework: MIDDLEWARE (settings.py:105-113)",
-        "Strategy, del framework: renderers y throttles de DRF (settings.py:186-197)",
+        "Chain of Responsibility, del framework: MIDDLEWARE (settings.py:151-162)",
+        "Strategy, del framework: renderers y throttles de DRF (settings.py:250-266)",
         "Analogía de Decorator: el límite envuelve el login del admin (admin_throttle.py:13-28)"
       ]
     },
@@ -801,9 +839,9 @@
       "dot": "amber",
       "title": "Siguientes pasos",
       "items": [
-        "M66: despliegue en producción con HTTPS",
-        "Caché compartida y NUM_PROXIES real antes de desplegar (settings.py:206)",
-        "Portal de cliente con acceso por objeto",
+        "Despliegue público con HTTPS (Dockerfile.production)",
+        "Caché compartida si hay más de un proceso",
+        "PostgreSQL para conservar los datos en producción",
         "Incidencias y alertas de operación"
       ]
     }
