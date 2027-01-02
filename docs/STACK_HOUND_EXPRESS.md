@@ -7,7 +7,7 @@ Este documento registra las decisiones técnicas que ya están en el código. La
 | Tema | Decisión | Motivo |
 |---|---|---|
 | Framework | Django 5.2 LTS con Django REST Framework 3.18 | Tiene soporte de seguridad hasta abril de 2028 y funciona con Python 3.10 a 3.14. Django 6.x exige Python 3.12 o superior. |
-| Forma del proyecto | Proyecto local con `manage.py`, en lugar de la plantilla Docker `nickjj/docker-django-example` | La plantilla usa Django 6.1 y Python 3.14, requiere Docker e incluye PostgreSQL, Redis, Celery, esbuild y Tailwind, que este proyecto no necesita. Además, el template conserva el aviso de licencia MIT de su autor original, lo que complica la cesión limpia del código a Hound Express. |
+| Forma del proyecto | Todo corre con `docker compose up`: web, API, lectores, pruebas y herramientas. También funciona sin Docker, con `manage.py` | Nadie instala Python ni Node, y las versiones son las mismas en cada computadora. El compose es propio: la plantilla `nickjj/docker-django-example` usa Django 6.1 y Python 3.14 e incluye PostgreSQL, Redis, Celery, esbuild y Tailwind, que este proyecto no necesita. Además, el template conserva el aviso de licencia MIT de su autor original, lo que complica la cesión limpia del código a Hound Express. |
 | Dependencias | `pyproject.toml` y `uv.lock` como fuente; `requirements.txt` y `requirements-dev.txt` exportados y versionados | Se instalan con pip y un entorno virtual. La exportación de uv conserva los marcadores de plataforma (`typing-extensions` solo en Python anterior a 3.11, `tzdata` solo en Windows); `pip freeze` los pierde. |
 | Base de datos | SQLite con `transaction_mode = IMMEDIATE` | No requiere configuración para clonar y ejecutar. `IMMEDIATE` toma el bloqueo de escritura al iniciar cada transacción, así que una segunda escritura simultánea espera su turno en lugar de fallar. PostgreSQL se evalúa para el despliegue (Fase 3), donde permitiría un rol sin UPDATE ni DELETE sobre el historial. |
 | Configuración | Variables de entorno con valores de desarrollo por defecto | El proyecto corre sin `.env`. Con `DJANGO_DEBUG=false` exige `DJANGO_SECRET_KEY` y `DJANGO_ALLOWED_HOSTS`, rechaza claves que empiecen con `django-insecure` y activa redirección a HTTPS, HSTS de un año y cookies seguras con prefijo `__Host-`. Con esos valores, `manage.py check --deploy` no reporta avisos. |
@@ -28,6 +28,8 @@ Ninguna dependencia que llega al producto es copyleft (la única excepción de d
 | Django | BSD-3-Clause | ejecución |
 | djangorestframework | BSD-3-Clause | ejecución |
 | python-dotenv | BSD-3-Clause | ejecución |
+| gunicorn | MIT | ejecución, solo en la imagen de producción |
+| whitenoise | MIT | ejecución, solo en la imagen de producción (archivos estáticos) |
 | asgiref | BSD-3-Clause | ejecución (dependencia de Django) |
 | sqlparse | BSD | ejecución (dependencia de Django) |
 | typing-extensions | PSF-2.0 | ejecución, solo Python anterior a 3.11 |
@@ -43,7 +45,9 @@ Versiones de `frontend/package-lock.json`; licencia leída del `package.json` de
 | Paquete | Versión | Licencia | Uso |
 |---|---|---|---|
 | react, react-dom | 19.3.0 | MIT | ejecución |
-| react-router | 7.18.4 | MIT | ejecución |
+| react-router | 7.18.8 | MIT | ejecución |
+| axios | 1.23.0 | MIT | ejecución (cliente de la API) |
+| motion, lenis | 15.0.3, 1.3.32 | MIT | ejecución: entradas, portadas y tarjetas del sitio público, y desplazamiento suave (`frontend/src/components/motion/`) |
 | @reduxjs/toolkit, react-redux | 2.13.0, 9.3.0 | MIT | ejecución (estado de las guías; traen redux, redux-thunk, reselect e immer, MIT) |
 | lucide-react | 1.49.0 | ISC | ejecución |
 | @fontsource-variable/inter, @fontsource-variable/plus-jakarta-sans | 5.3.0 | OFL-1.1 | ejecución (tipografías autoalojadas) |
@@ -68,11 +72,11 @@ Algunas versiones están fijadas por debajo de la última para cumplir `engines:
 | Herramienta | Versión | Licencia | Uso |
 |---|---|---|---|
 | Archify (`.claude/skills/archify/`) | 3.0.1 | MIT (Copyright tt-a1i y Cocoon AI) | Genera los diagramas de `docs/diagramas/`. Los HTML generados incluyen el visor de Archify (MIT) y la tipografía JetBrains Mono (OFL-1.1, con su licencia dentro del archivo). Son documentación, no parte del producto. |
-| Imágenes base de Docker | `python:3.12-slim`, `node:22-alpine`, `nginx:1.29-alpine` | Las de cada proyecto (PSF, MIT, BSD-2-Clause) | Solo para `docker compose`; no se distribuyen en el repositorio. |
+| Imágenes base de Docker | `python:3.12-slim`, `node:22-alpine`, `nginx:1.29-alpine`, `ghcr.io/astral-sh/uv:0.13.6` | Las de cada proyecto (PSF, MIT, BSD-2-Clause, MIT o Apache-2.0) | Solo para `docker compose`; no se distribuyen en el repositorio. |
 
 ## Regenerar `requirements*.txt`
 
-No se editan a mano. Después de cambiar `pyproject.toml`, dentro de `backend/`:
+No se editan a mano. Después de cambiar `pyproject.toml`, abre una terminal con uv (`docker compose run --rm pruebas sh`) y corre:
 
 ```bash
 uv lock
