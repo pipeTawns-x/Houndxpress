@@ -22,9 +22,9 @@ TRACKING_NUMBER = re.compile(
 )
 
 _CARD_CODE = r"\b(?:cvv2?|cvc|nip|pin|codigo de seguridad)\b\D{0,10}\d(?:[\s.,\-]{0,2}\d){2,5}\b"
-_SECRET_WORD = r"\b(?:contrasenas?|contrasenia|password|passwd|pass|pwd|pswd|clave|passcode)\b"
+_SECRET_WORD = r"\b(?:contrasenas?|contrasenia|password|passwd|pass|pwd|pswd|clave|passcode)\b"  # nosec B105
 # What follows "mi contraseña" when it is not the password itself.
-_NOT_A_SECRET = (
+_NOT_THE_VALUE = (
     "acceso|ahora|anterior|antes|actual|aparece|bien|bloqueada|caduco|cambia|cambiar|cambio|como|"
     "correcta|correo|cuando|cuenta|debe|desde|dice|entrar|equivocada|esta|estaba|expiro|falla|"
     "funciona|guardada|guia|hace|incorrecta|mala|marca|necesito|nueva|nunca|olvidada|olvide|para|"
@@ -41,7 +41,7 @@ _PASSWORD = (
     _SECRET_WORD + r"[^\w\n]{0,3}(?:\b(?:es|era|sera|seria|is)\b|:|=)\s*[^\s,.;?!]",
     # "mi contraseña perrito no me deja entrar": the value with no "es".
     r"\b(?:mi|la|su) (?:contrasena|password|pass|clave),? (?!(?:"
-    + _NOT_A_SECRET
+    + _NOT_THE_VALUE
     + r"|de|del|que|no|se|me|y|a|en|con|por)\b)[^\s?¿]{4,}",
     # Letters and digits together after the word: "la clave de mi cuenta es Gato2024".
     _SECRET_WORD + r".{0,30}?\b(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{5,}",

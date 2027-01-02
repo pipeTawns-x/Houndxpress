@@ -8,6 +8,8 @@ django==5.2.20
     #   houndxpress-backend
 djangorestframework==3.18.3
     # via houndxpress-backend
+gunicorn==27.0.1
+    # via houndxpress-backend
 python-dotenv==1.2.3
     # via houndxpress-backend
 ruff==0.16.9
@@ -17,3 +19,5 @@ typing-extensions==4.16.0 ; python_full_version < '3.11'
     # via asgiref
 tzdata==2026.4 ; sys_platform == 'win32'
     # via django
+whitenoise==6.12.0
+    # via houndxpress-backend

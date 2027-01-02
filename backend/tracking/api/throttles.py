@@ -1,4 +1,4 @@
-"""El rastreo consume una unidad por cada número solicitado, incluso repetido."""
+"""Tracking spends one unit per requested number, repeated ones included."""
 
 from rest_framework.throttling import SimpleRateThrottle
 
@@ -11,8 +11,8 @@ class PublicTrackThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
     def weight(self, request):
-        """Cuántos números pide la petición; ``None`` si no llega a consultar guías."""
-        # Las entradas inválidas usan el límite anónimo ordinario, sin consultar guías.
+        """How many numbers the request asks for; ``None`` if it never reads any guide."""
+        # Invalid input reads no guide; AnonRateThrottle, also on PublicTrackView, counts it.
         from tracking.api.serializers import TrackQuerySerializer
 
         serializer = TrackQuerySerializer(data=request.query_params)
@@ -37,7 +37,7 @@ class PublicTrackThrottle(SimpleRateThrottle):
 
 
 class StatusPageThrottle(PublicTrackThrottle):
-    """La página de una guía gasta una unidad del mismo límite que la búsqueda."""
+    """A guide page spends one unit of the same limit as the search."""
 
     def weight(self, request):
         return 1

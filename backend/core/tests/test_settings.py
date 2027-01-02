@@ -143,8 +143,14 @@ class SettingsBootTests(SimpleTestCase):
         )
         result = boot("-c", probe, HOUND_MODEL_URL="http://127.0.0.1:11434")
         self.assertEqual(result.stdout.strip(), "http://127.0.0.1:11434 qwen3:4b", result.stderr)
+        # From a container, this same machine has another name.
+        docker = "http://host.docker.internal:11434"
+        result = boot("-c", probe, HOUND_MODEL_URL=docker)
+        self.assertEqual(result.stdout.strip(), f"{docker} qwen3:4b", result.stderr)
         for name, value in (
+            ("HOUND_TRACKING_ORIGIN", docker),
             ("HOUND_MODEL_URL", "https://models.example"),
+            ("HOUND_MODEL_URL", "http://host.docker.internal.models.example:11434"),
             ("HOUND_MODEL_URL", "http://192.168.1.5:11434"),
             ("HOUND_MODEL_NAME", "qwen3:480b-cloud"),
         ):
@@ -152,3 +158,40 @@ class SettingsBootTests(SimpleTestCase):
                 result = boot("-c", probe, **{name: value})
                 self.assertIn(name, result.stderr)
                 self.assertNotEqual(result.returncode, 0)
+
+    def test_the_proxy_is_trusted_only_when_it_is_said(self):
+        probe = (
+            "import django; django.setup(); from django.conf import settings as s; "
+            "print(s.SECURE_PROXY_SSL_HEADER, s.REST_FRAMEWORK['NUM_PROXIES'])"
+        )
+        self.assertEqual(boot("-c", probe, **PRODUCTION_ENV).stdout.strip(), "None 0")
+        behind = {"HOUND_TRUST_PROXY_HTTPS": "true", "HOUND_PROXY_COUNT": "1"}
+        self.assertEqual(
+            boot("-c", probe, **PRODUCTION_ENV, **behind).stdout.strip(),
+            "('HTTP_X_FORWARDED_PROTO', 'https') 1",
+        )
+        self.assertNotEqual(boot("-c", probe, HOUND_PROXY_COUNT="-1").returncode, 0)
+
+    def test_the_database_is_sqlite_unless_a_postgres_address_is_given(self):
+        probe = (
+            "from config import settings; d = settings.DATABASES['default']; "
+            "print(d['ENGINE'].rsplit('.')[-1], d['NAME'], d.get('HOST'), d.get('PASSWORD'))"
+        )
+        result = boot("-c", probe, HOUND_SQLITE_PATH="/data/x.sqlite3")
+        self.assertEqual(result.stdout.strip(), "sqlite3 /data/x.sqlite3 None None", result.stderr)
+        result = boot("-c", probe, DATABASE_URL="postgres://ana:a%40b@db.example:5432/hound")
+        self.assertEqual(result.stdout.strip(), "postgresql hound db.example a@b", result.stderr)
+        probe = "from config import settings; print(settings.DATABASES['default']['OPTIONS'])"
+        for query, mode in (("", "require"), ("?sslmode=verify-full", "verify-full")):
+            result = boot("-c", probe, DATABASE_URL=f"postgres://ana:x@db.example/hound{query}")
+            self.assertEqual(result.stdout.strip(), f"{{'sslmode': '{mode}'}}", result.stderr)
+        for url in (
+            "mysql://ana:secreto@db.example/hound",
+            "postgres://ana:secreto@db.example",
+            "postgres://ana:secreto@db.example:port/hound",
+        ):
+            with self.subTest(url=url):
+                result = boot("-c", probe, DATABASE_URL=url)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("DATABASE_URL", result.stderr)
+                self.assertNotIn("secreto", result.stderr)

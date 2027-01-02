@@ -1,4 +1,4 @@
-"""La página pública de una guía: HTML sin JavaScript, que se puede compartir."""
+"""The public page of a guide: shareable HTML without JavaScript."""
 
 import math
 
@@ -19,7 +19,7 @@ POLICY = (
 
 
 def _public_status(number):
-    """Los datos públicos de una guía activa, o ``None`` para cualquier otro número."""
+    """The public data of an active guide, or ``None`` for any other number."""
     try:
         number = TrackingNumber(number)
     except ValidationError:
@@ -27,7 +27,7 @@ def _public_status(number):
     guide = services.public_guides([number]).get(number)
     if guide is None:
         return None
-    # El mismo serializador que la búsqueda: la página nunca puede mostrar más que ella.
+    # Same serializer as the search, so the page can never show more than it does.
     data = PublicGuideSerializer(guide).data
     rows = guide.status_history.all()
     history = [

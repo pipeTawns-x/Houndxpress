@@ -10,6 +10,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.test import Client, TestCase
 from django.utils.crypto import get_random_string
+from rest_framework.test import APITestCase
 
 DEMO_FIXTURE = Path(__file__).resolve().parents[2] / "tracking" / "fixtures" / "demo_guides.json"
 ADMIN_URL = "/admin/"
@@ -79,3 +80,19 @@ class DefaultAccountTests(TestCase):
 
         call_command("loaddata", "demo_guides", verbosity=0)
         self.assertEqual(user_model.objects.count(), 0)
+
+
+class LoginBodyTests(APITestCase):
+    def test_a_strange_body_is_refused_and_never_an_error(self):
+        for body, status in (
+            ("[" * 8000, 400),
+            ("[" * 200_000, 413),
+            (r'{"username": "\ud800", "password": "x"}', 400),
+            (r'{"username": "a", "password": "\udfff"}', 400),
+        ):
+            with self.subTest(body=body[:20]):
+                cache.clear()
+                response = self.client.post(
+                    "/api/v1/auth/login/", body, content_type="application/json"
+                )
+                self.assertEqual(response.status_code, status)

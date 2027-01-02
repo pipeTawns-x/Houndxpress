@@ -29,9 +29,20 @@ Cada fila existe en el repositorio y se verifica en cada push con GitHub Actions
 | Rastreo limitado a 60 números/minuto por IP; muestra ubicaciones del catálogo cerrado y oculta valores antiguos no catalogados | [`backend/tracking/api/throttles.py`](backend/tracking/api/throttles.py), [`backend/tracking/api/serializers.py`](backend/tracking/api/serializers.py) |
 | Configuración por variables de entorno, sin secretos en el repositorio | [`backend/config/settings.py`](backend/config/settings.py), [`backend/core/tests/test_settings.py`](backend/core/tests/test_settings.py) |
 | Dependencias con versiones fijas | [`backend/requirements.txt`](backend/requirements.txt), [`backend/uv.lock`](backend/uv.lock) |
-| Lint y 200 pruebas verificadas localmente; CI definido para Linux (Python 3.10 y 3.12) y Windows, sin ejecución remota verificada para este cambio | [`backend/tracking/tests/test_api.py`](backend/tracking/tests/test_api.py), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Lint y 341 pruebas verificadas localmente; CI definido para Linux (Python 3.10 y 3.12) y Windows, sin ejecución remota verificada para este cambio | [`backend/tracking/tests/test_api.py`](backend/tracking/tests/test_api.py), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
 ## API de guías
+
+La colección de Postman está en [`docs/postman/`](docs/postman/houndxpress.postman_collection.json). Con el servidor de *Inicio rápido*, cambia su `baseUrl` por `http://127.0.0.1:8000`.
+
+Para gestionar guías por su número hay cuatro rutas con el prefijo `/api/`, con y sin diagonal final:
+
+| Método y ruta | Uso |
+|---|---|
+| `POST /api/crear-guia` | Registra una guía con su primera etapa |
+| `PUT /api/actualizar-guia/{number}` | Avanza la etapa, corrige los datos o hace ambas cosas |
+| `GET /api/obtener-guia/{number}` | Devuelve la guía y su historial |
+| `DELETE /api/eliminar-guia/{number}` | Archiva la guía sin borrar su historial |
 
 Base: `/api/v1/`. Las operaciones de guías requieren sesión de personal activo
 (`is_staff`). Para escribir, obtener `csrfToken` de `GET /api/v1/auth/csrf/` y
@@ -110,7 +121,7 @@ Pruebas y lint, desde `backend/` en cualquier terminal (usan el Python de `.venv
 .venv/bin/python -m ruff check .
 ```
 
-En Windows, escribe `.venv\Scripts\python` en lugar de `.venv/bin/python`. Resultado esperado: `Ran 200 tests` seguido de `OK`, y luego `All checks passed!`.
+En Windows, escribe `.venv\Scripts\python` en lugar de `.venv/bin/python`. Resultado esperado: `Ran 341 tests` seguido de `OK`, y luego `All checks passed!`.
 
 Para revisar el panel y el admin, carga las guías de demostración y crea la cuenta local:
 
