@@ -1,0 +1,29 @@
+# Render Blueprint of the demo site. It holds no secret: Render generates the key.
+services:
+  - type: web
+    name: houndxpress
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.production
+    dockerContext: .
+    healthCheckPath: /api/v1/health/
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Render ends HTTPS before this container and says so in X-Forwarded-Proto.
+      - key: HOUND_TRUST_PROXY_HTTPS
+        value: "true"
+      # To confirm on the first deployment. If there are more proxies, people share a limit, but
+      # nobody can reset theirs.
+      - key: HOUND_PROXY_COUNT
+        value: "1"
+      - key: HOUND_READERS_EVERY_MINUTES
+        value: "30"
+      # Demo data (backend/start.sh). Render asks for both passwords.
+      - key: HOUND_DEMO_SITE
+        value: "true"
+      - key: HOUND_REVIEWER_PASSWORD
+        sync: false
+      - key: HOUND_DEMO_PASSWORD
+        sync: false

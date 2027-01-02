@@ -115,7 +115,7 @@ jobs:
           node-version-file: frontend/.nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -156,8 +156,31 @@ jobs:
         working-directory: frontend
         run: npm audit --omit=dev --audit-level=high
 
+  production-image:
+    # The image of the public site: it starts, answers over HTTPS and passes Django's own check.
+    name: production image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f Dockerfile.production -t houndxpress .
+      - name: Start it as behind an HTTPS proxy
+        run: |
+          docker run -d --name site -p 127.0.0.1:8091:8000 \
+            -e DJANGO_SECRET_KEY="$(openssl rand -hex 48)" -e DJANGO_ALLOWED_HOSTS=localhost \
+            -e HOUND_TRUST_PROXY_HTTPS=true -e HOUND_PROXY_COUNT=1 houndxpress
+          for _ in $(seq 1 30); do
+            curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:8091/api/v1/health/ && break
+            sleep 1
+          done
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:8091/rastreo | grep -q '<div id="root">'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:8091/)" = 301
+          docker exec site python manage.py check --deploy --fail-level WARNING
+      - if: failure()
+        run: docker logs site
+
   docker:
-    # Replays the README Docker block: both images build, nginx serves the SPA and forwards /api to Django.
+    # Replays the README Docker blocks: every image builds, nginx serves the SPA and forwards /api to Django.
     name: docker compose
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -169,6 +192,16 @@ jobs:
           docker compose exec -T backend python manage.py loaddata demo_guides
           reviewer_output="$(docker compose exec -T backend python manage.py create_reviewer)"
           grep -q '^Usuario: revisor$' <<< "$reviewer_output"
+      - name: README block for the demo customers
+        run: |
+          HOUND_DEMO_PASSWORD="$(openssl rand -base64 24)"
+          echo "::add-mask::$HOUND_DEMO_PASSWORD"
+          export HOUND_DEMO_PASSWORD
+          docker compose exec -T -e HOUND_DEMO_PASSWORD backend python manage.py create_demo_customer
+      - name: README block for the tests
+        run: |
+          docker compose run --rm -T pruebas
+          docker compose run --rm -T --no-deps pantallas npm test
       - name: nginx forwards the API to Django
         run: test "$(curl -fsS http://127.0.0.1:8080/api/v1/health/)" = '{"status":"ok","database":"ok"}'
       - name: nginx serves the SPA on client-side routes
