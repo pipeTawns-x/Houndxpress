@@ -6,8 +6,21 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle.ts";
 import { Button } from "../components/ui/Button.tsx";
 import { TextField } from "../components/ui/fields.tsx";
 
+/**
+ * A dónde volver después de entrar. Solo rutas internas sin `..`, barras
+ * invertidas ni otro origen; el panel es solo para el personal.
+ */
+function returnPath(from: unknown, isStaff: boolean): string {
+  const fallback = isStaff ? "/panel" : "/mis-envios";
+  const path =
+    typeof from === "object" && from !== null && "pathname" in from ? from.pathname : from;
+  if (typeof path !== "string" || !/^\/(?![/\\])/.test(path) || /\\|\.\.|%|\s/.test(path)) return fallback;
+  if (/^\/(?:acceso)?(?:\/|$|\?)/.test(path) || (!isStaff && /^\/panel(?:\/|$|\?)/.test(path))) return fallback;
+  return path;
+}
+
 export default function Access() {
-  useDocumentTitle("Acceso de personal");
+  useDocumentTitle("Iniciar sesión");
   const navigate = useNavigate();
   const location = useLocation();
   const [busy, setBusy] = useState(false);
@@ -28,13 +41,11 @@ export default function Access() {
     setBusy(true);
     setError("");
     try {
-      await authClient.login(username, password);
+      const user = await authClient.login(username, password);
       form.reset();
       const state: unknown = location.state;
       const from = typeof state === "object" && state !== null && "from" in state ? state.from : null;
-      await navigate(typeof from === "string" && /^\/panel(?:\/|$)/.test(from) ? from : "/panel", {
-        replace: true,
-      });
+      await navigate(returnPath(from, user.isStaff), { replace: true });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "No se pudo iniciar sesión.");
     } finally {
@@ -44,20 +55,20 @@ export default function Access() {
   return (
     <section className="access-page container">
       <div className="access-page__intro">
-        <p className="eyebrow">Hound Express · Operaciones</p>
+        <img src="/media/cabecera-acceso.webp" alt="" width={1344} height={768} fetchPriority="high" />
         <h1>
           Todo el recorrido.
           <br />
           Un solo control.
         </h1>
-        <p>Acceso exclusivo para el personal autorizado. Cada guía, cada etapa y cada avance, en su lugar.</p>
+        <p>Clientes: consulta tus envíos y habla con el asistente. Personal: opera las guías desde el panel.</p>
       </div>
       <form
         className="access-page__form"
         onSubmit={(event) => {
           void submit(event);
         }}
-        aria-label="Acceso de personal"
+        aria-label="Iniciar sesión"
       >
         <h2>Inicia sesión</h2>
         <TextField label="Usuario" name="username" autoComplete="username" required />
@@ -69,7 +80,7 @@ export default function Access() {
           required
         />
         <Button type="submit" loading={busy}>
-          Entrar al panel
+          Entrar
         </Button>
         {error ? (
           <p role="alert" className="notice notice--danger">
