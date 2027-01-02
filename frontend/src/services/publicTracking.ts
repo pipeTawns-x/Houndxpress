@@ -11,7 +11,7 @@ export function createPublicTracker(fetchImpl?: typeof fetch) {
     if (!normalized.length || normalized.length > 10 || !normalized.every(isValidGuideNumber))
       throw new RepositoryError("rejected", "Escribe de 1 a 10 números de guía válidos.");
     const query = new URLSearchParams({ numbers: normalized.join(",") });
-    const data = await readJson(await api.request(`/api/v1/public/track/?${query.toString()}`));
+    const data = readJson(await api.request(`/public/track/?${query.toString()}`));
     if (!Array.isArray(data) || data.length !== normalized.length)
       throw new RepositoryError("invalid_response", "El resultado del rastreo no es válido.");
     return normalized.map((trackingNumber) => {

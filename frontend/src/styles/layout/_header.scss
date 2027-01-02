@@ -9,14 +9,12 @@
   z-index: $z-header;
   isolation: isolate;
 
-  // El desenfoque va en una capa aparte: un ancestro con backdrop-filter rompería el cajón `fixed`.
+  // Fondo opaco: translúcido se veía gris sobre las secciones oscuras.
   &__backdrop {
     @include cover;
     z-index: -10;
     border-bottom: 1px solid $color-line;
-    background-color: with-alpha($color-white, 0.85);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background-color: $color-white;
   }
 
   &__bar {
@@ -107,5 +105,35 @@
 
   &__toggle-icon {
     @include square(space(6));
+  }
+}
+
+// Sobre una portada oscura: transparente, con el texto en blanco. El contenido sube debajo de él.
+.site-header + .site-main:has(> :is(.scenes, .page-hero):first-child) {
+  margin-top: space(-16);
+}
+
+.site-header--over {
+  @include on-dark;
+
+  .site-header__backdrop {
+    opacity: 0;
+  }
+
+  .site-header__link,
+  .site-header__toggle {
+    color: $color-white;
+  }
+
+  .site-header__link--active,
+  .site-header__link--active:hover {
+    background-color: with-alpha($color-white, 0.16);
+    color: $color-white;
+  }
+}
+
+.site-header__backdrop {
+  @include motion-safe {
+    @include transition(opacity, 250ms, $ease-out);
   }
 }

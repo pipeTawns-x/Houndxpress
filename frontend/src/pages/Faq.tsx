@@ -6,7 +6,8 @@ import { FaqAnswer } from "../components/ui/FaqAnswer.tsx";
 import { TextField } from "../components/ui/fields.tsx";
 import { buttonClasses } from "../components/ui/buttonStyles.ts";
 import { ButtonLink } from "../components/ui/ButtonLink.tsx";
-import { Container, PageHeader } from "../components/ui/Section.tsx";
+import { PageHero } from "../components/ui/PageHero.tsx";
+import { Container } from "../components/ui/Section.tsx";
 import { FAQ } from "../content/faq.ts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.ts";
 import { filterFaq } from "../lib/faqSearch.ts";
@@ -19,13 +20,13 @@ export default function Faq() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Preguntas frecuentes"
+      <PageHero
+        image="cabecera-preguntas"
+        layout="center"
         title="Respuestas a las consultas más comunes"
         description="Si no encuentras lo que necesitas, escríbenos y nuestro equipo de soporte te ayudará."
-      />
-      <Container className="faq-page">
-        <div className="faq-page__search">
+      >
+        <div className="faq-page__search page-hero__card">
           <div className="faq-page__search-field">
             <TextField
               label="Buscar en las preguntas"
@@ -48,7 +49,8 @@ export default function Faq() {
               : `${String(FAQ.length)} preguntas.`}
           </p>
         </div>
-
+      </PageHero>
+      <Container className="faq-page">
         {results.length > 0 ? (
           <Accordion>
             {results.map((entry) => (

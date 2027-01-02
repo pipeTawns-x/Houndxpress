@@ -1,0 +1,38 @@
+# The whole site in one image: gunicorn serves the API, the admin, /estado/ and the React build.
+# Usage, from the root of the repository:
+#   docker build -f Dockerfile.production -t houndxpress .
+FROM node:22-alpine AS site
+WORKDIR /site
+COPY frontend/package.json frontend/package-lock.json ./
+# No package runs its own code while it installs.
+RUN npm ci --ignore-scripts
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    DJANGO_DEBUG=false \
+    HOUND_FRONTEND_DIR=/app/site \
+    HOUND_SQLITE_PATH=/data/db.sqlite3
+
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN python -m pip install -r requirements.txt
+COPY backend/ ./
+COPY --from=site /site/dist ./site
+
+# This key only lets Django start here: it is random and is not kept in the image.
+RUN DJANGO_ALLOWED_HOSTS=build \
+    DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')" \
+    python manage.py collectstatic --noinput \
+    && python -m whitenoise.compress site
+
+# The code belongs to root; the person running it can only write the SQLite file.
+RUN useradd --no-create-home --uid 1000 app && mkdir /data && chown app:app /data
+USER app
+
+EXPOSE 8000
+CMD ["sh", "start.sh"]

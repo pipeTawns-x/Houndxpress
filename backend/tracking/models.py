@@ -173,6 +173,17 @@ class Guide(models.Model):
     origin = models.CharField(max_length=100)
     destination = models.CharField(max_length=100)
     recipient = models.CharField(max_length=255)
+    # El dueño del pedido y su producto: solo los ven el personal y el propio dueño.
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="guides",
+        limit_choices_to={"is_active": True, "is_staff": False, "is_superuser": False},
+        verbose_name="cliente",
+    )
+    description = models.CharField("producto", max_length=120, blank=True)
     service_level = models.CharField(
         max_length=10, choices=ServiceLevel.choices, default=ServiceLevel.STANDARD, blank=True
     )

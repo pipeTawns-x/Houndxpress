@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "72558b50-06c6-4ada-955d-c649d4c95249",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/docker/Houndxpress/docs/diagramas/fuentes/docker.json",
+  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/docker/Houndxpress/docs/diagramas/docker.html",
+  "specification": {
+    "sha256": "adf5f10a22880bb367c3d15a31a8911d5bb414d8e625a0dfb361f6b941baa49f",
+    "bytes": 35374
+  },
+  "artifact": {
+    "sha256": "2e86ee5b2840e6b324c651ef8a6ee464ae32d7af9870580fbea84b28923469a1",
+    "bytes": 764341
+  }
+}
