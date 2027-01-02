@@ -1,4 +1,4 @@
-"""Rutas de la consigna M64: crear, actualizar, obtener y eliminar una guía."""
+"""The guide routes by number: create, update, read and archive a guide."""
 
 from django.test import override_settings
 from rest_framework.test import APIClient
