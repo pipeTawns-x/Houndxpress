@@ -19,17 +19,23 @@ Cada fila existe en el repositorio y se verifica en cada push con GitHub Actions
 
 | Capacidad | Evidencia |
 |---|---|
-| Proyecto Django generado con `django-admin startproject` y `manage.py` | [`backend/manage.py`](backend/manage.py), [`backend/config/`](backend/config/) |
-| Estructura inicial: proyecto `config` y apps `accounts`, `core` y `tracking` | `INSTALLED_APPS` en [`backend/config/settings.py`](backend/config/settings.py) |
-| Modelo de usuario propio, creado antes de la primera migración | [`backend/accounts/models.py`](backend/accounts/models.py), [`backend/accounts/migrations/0001_initial.py`](backend/accounts/migrations/0001_initial.py) |
-| API con Django REST Framework: punto de salud que consulta la base de datos | [`backend/core/views.py`](backend/core/views.py), [`backend/core/tests/test_health.py`](backend/core/tests/test_health.py) |
-| Servidor local con entorno virtual y pip | sección *Inicio rápido*; jobs `readme (bash)` y `readme (powershell)` en [`ci.yml`](.github/workflows/ci.yml) |
-| Dependencias con versiones fijas | [`backend/requirements.txt`](backend/requirements.txt) |
+| Proyecto Django con `manage.py` y las apps `accounts`, `core` y `tracking` | `INSTALLED_APPS` en [`backend/config/settings.py`](backend/config/settings.py) |
+| Modelo de usuario propio, creado antes de la primera migración, con el departamento del personal | [`backend/accounts/models.py`](backend/accounts/models.py), [`backend/accounts/migrations/`](backend/accounts/migrations/) |
+| Guías y historial de etapas de solo inserción, con restricciones en la base | [`backend/tracking/models.py`](backend/tracking/models.py), [`backend/tracking/migrations/`](backend/tracking/migrations/), [`backend/tracking/tests/test_models.py`](backend/tracking/tests/test_models.py) |
+| Panel de administración de guías con el historial en solo lectura | [`backend/tracking/admin.py`](backend/tracking/admin.py) |
+| API DRF: salud, guías de personal, alias compatibles y rastreo público de 1 a 10 números | [`backend/tracking/api/urls.py`](backend/tracking/api/urls.py), [`backend/tracking/tests/test_api.py`](backend/tracking/tests/test_api.py), [`backend/core/views.py`](backend/core/views.py) |
+| Autenticación por sesión: `csrf` (cuerpo `csrfToken`), `login`, `logout` y `me`; login limitado a 5 intentos/minuto por IP | [`backend/accounts/api/views.py`](backend/accounts/api/views.py) |
+| DELETE archiva sin borrar historial y responde 204; PUT repetido no inserta filas; rechazos de avance quedan auditados | [`backend/tracking/services.py`](backend/tracking/services.py) |
+| Rastreo limitado a 60 números/minuto por IP; muestra ubicaciones del catálogo cerrado y oculta valores antiguos no catalogados | [`backend/tracking/api/throttles.py`](backend/tracking/api/throttles.py), [`backend/tracking/api/serializers.py`](backend/tracking/api/serializers.py) |
 | Configuración por variables de entorno, sin secretos en el repositorio | [`backend/config/settings.py`](backend/config/settings.py), [`backend/core/tests/test_settings.py`](backend/core/tests/test_settings.py) |
-| API de guías: alta, avance, historial, archivo, resumen, rastreo público y sesión | [`backend/tracking/api/`](backend/tracking/api/), [`backend/accounts/api/`](backend/accounts/api/) |
-| Lint y 200 pruebas de backend en Linux (Python 3.10 y 3.12) y Windows; lint, typecheck, build y 311 pruebas de frontend | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Dependencias con versiones fijas | [`backend/requirements.txt`](backend/requirements.txt), [`backend/uv.lock`](backend/uv.lock) |
+| Lint y 341 pruebas de backend en Linux (Python 3.10 y 3.12) y Windows; lint, typecheck, build y 362 pruebas de frontend | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Web en React, TypeScript, Redux y Sass BEM: sitio público, rastreo real, acceso de personal y panel protegido | [`frontend/`](frontend/) |
+| Todo en Docker: web, API, lectores, pruebas y herramientas | [`docker-compose.yml`](docker-compose.yml) |
 
 ## API de guías
+
+La colección de Postman está en [`docs/postman/`](docs/postman/houndxpress.postman_collection.json). Su `baseUrl` es `http://127.0.0.1:8080`, la de Docker; sin Docker, cámbiala por `http://127.0.0.1:8000`.
 
 Base: `/api/v1/`. Las operaciones de guías requieren sesión de personal activo
 (`is_staff`). Para escribir, obtener `csrfToken` de `GET /api/v1/auth/csrf/` y
@@ -57,11 +63,58 @@ En desarrollo, los orígenes de los proxies locales de React están permitidos p
 
 ## Inicio rápido
 
+### Con Docker (recomendado)
+
+Necesitas Git y Docker Desktop encendido. No se instala nada más en tu computadora y no hace falta un archivo `.env`.
+
+```bash
+git clone https://github.com/pipeTawns-x/Houndxpress.git
+cd Houndxpress
+docker compose up --build
+```
+
+Abre <http://localhost:8080/>. Ahí están la web, la API (`/api/v1/`), el admin (`/admin/`) y las páginas de estado (`/estado/<número>/`). Para detenerlo, `Ctrl+C`; los datos se conservan. `docker compose down --volumes` los borra.
+
+En otra terminal, en la misma carpeta, carga las guías de ejemplo y crea las cuentas:
+
+```bash
+docker compose exec backend python manage.py loaddata demo_guides
+docker compose exec backend python manage.py create_reviewer
+```
+
+El segundo comando imprime la contraseña de `revisor`, que entra al panel. Para los clientes `cliente.demo` y `cliente.demo2`, que ven *Mis envíos* y el asistente, elige una contraseña de 12 caracteres o más:
+
+```bash
+printf 'Contraseña para los clientes de ejemplo: '; read -rs HOUND_DEMO_PASSWORD; export HOUND_DEMO_PASSWORD
+docker compose exec -e HOUND_DEMO_PASSWORD backend python manage.py create_demo_customer
+```
+
+Todas las cuentas entran por <http://localhost:8080/acceso>.
+
+| Servicio | Qué hace | Cuándo se enciende |
+|---|---|---|
+| `frontend` | nginx con la web compilada; reenvía a Django la API, el admin y las páginas de estado | siempre |
+| `backend` | Django. No publica ningún puerto y lee el código en solo lectura | siempre |
+| `lectores` | Cada 30 minutos lee las páginas de estado propias y las esperas públicas de carga en la frontera (CBP) | siempre |
+| `pruebas` | Pruebas de Django, ruff y uv | `docker compose run --rm pruebas` |
+| `pantallas` | Vite con recarga en <http://localhost:5173/>, Jest y ESLint | `docker compose --profile pantallas up` |
+
+Las pruebas, sin instalar Python ni Node:
+
+```bash
+docker compose run --rm pruebas
+docker compose run --rm --no-deps pantallas npm test
+```
+
+Si el puerto 8080 está ocupado, usa otro: `HOUND_PUERTO=8090 docker compose up`. Si tienes Ollama encendido con `qwen3:4b`, el asistente lo usa para elegir cómo saluda; sin él contesta con reglas.
+
+### Sin Docker
+
 Necesitas Git y Python 3.10 o superior (recomendado: 3.12). No hace falta crear un archivo `.env`.
 
 **Antes de empezar:** la primera línea de cada bloque falla con `Necesitas Python 3.10 o superior` si tu Python es anterior (en macOS, el `python3` del sistema suele ser 3.9). En ese caso instala Python 3.12 desde [python.org](https://www.python.org/downloads/) (en macOS también con `brew install python@3.12`) y usa `python3.12` en lugar de `python3` en el bloque (en Windows, `py -3.12` en lugar de `py`). Para crear el entorno escribe `python3.12 -m venv --clear .venv` (Windows: `py -3.12 -m venv --clear .venv`): `--clear` reemplaza un `.venv` que ya exista, y sin él el entorno conserva Python 3.9.
 
-### macOS y Linux
+#### macOS y Linux
 
 ```bash
 python3 -c "import sys; assert sys.version_info >= (3, 10), 'Necesitas Python 3.10 o superior'"
@@ -74,7 +127,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-### Windows (PowerShell o cmd)
+#### Windows (PowerShell o cmd)
 
 ```powershell
 py -c "import sys; assert sys.version_info >= (3, 10), 'Necesitas Python 3.10 o superior'"
@@ -108,7 +161,7 @@ Pruebas y lint, desde `backend/` en cualquier terminal (usan el Python de `.venv
 .venv/bin/python -m ruff check .
 ```
 
-En Windows, escribe `.venv\Scripts\python` en lugar de `.venv/bin/python`. Resultado esperado: `Ran 200 tests` seguido de `OK`, y luego `All checks passed!`.
+En Windows, escribe `.venv\Scripts\python` en lugar de `.venv/bin/python`. Resultado esperado: `Ran 341 tests` seguido de `OK`, y luego `All checks passed!`.
 
 Para revisar el panel y el admin, carga las guías de demostración y crea la cuenta local:
 
@@ -119,7 +172,7 @@ Para revisar el panel y el admin, carga las guías de demostración y crea la cu
 
 El comando imprime el usuario `revisor` y una contraseña aleatoria que no se guarda en ningún archivo. Si la pierdes, córrelo de nuevo. Solo funciona con `DJANGO_DEBUG=true`, el valor por defecto en desarrollo. Entra en <http://127.0.0.1:8000/admin/>.
 
-Todas las variables son opcionales en desarrollo: `DJANGO_DEBUG`, `DJANGO_SECRET_KEY` y `DJANGO_ALLOWED_HOSTS`. Para cambiar alguna, defínela en el entorno o en el archivo privado `backend/.env`, que git ignora. Las notas sobre cada variable van como comentarios dentro de ese mismo archivo.
+## La web
 
 La web está en `frontend/`. En desarrollo usa el proxy de Vite hacia Django, así que primero levanta la API (ver *Inicio rápido*) y después:
 
@@ -131,16 +184,9 @@ npm run dev
 
 Abre <http://localhost:5173/>. Para entrar al panel, desde `backend/` carga los datos de ejemplo con `python manage.py loaddata demo_guides`, crea la cuenta con `python manage.py create_reviewer` y entra en <http://localhost:5173/acceso>.
 
-Con Docker, `docker compose up --build` levanta Django en <http://localhost:8000/> y la web en <http://localhost:8080/>. Para entrar al panel, en otra terminal corre:
+Con Docker no hace falta nada de esto: ver [Inicio rápido](#con-docker-recomendado).
 
-```bash
-docker compose exec backend python manage.py loaddata demo_guides
-docker compose exec backend python manage.py create_reviewer
-```
-
-Después entra en <http://localhost:8080/acceso> con el usuario y la contraseña que imprime el comando.
-
-Verificación del frontend: `npm test` (311 pruebas), `npm run typecheck`, `npm run lint` y `npm run build`.
+Verificación del frontend: `npm test` (362 pruebas), `npm run typecheck`, `npm run lint` y `npm run build`.
 
 Las imágenes y el video son propios e ilustrativos: no son fotos reales de Hound Express. Su origen está en [`docs/imagenes-del-sitio.md`](docs/imagenes-del-sitio.md).
 
@@ -154,6 +200,14 @@ Todas las variables son opcionales en desarrollo: `DJANGO_DEBUG`, `DJANGO_SECRET
 | `DJANGO_SECRET_KEY` | clave de desarrollo marcada como insegura | `DJANGO_DEBUG=false` |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]` | `DJANGO_DEBUG=false` |
 | `DJANGO_ENV_FILE` | `backend/.env` | nunca |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | los puertos locales 5173 y 8080 | `DJANGO_DEBUG=false` y la web usa otro origen |
+| `HOUND_PUERTO` | `8080` (solo con Docker Compose) | nunca |
+| `HOUND_SQLITE_PATH` | `backend/db.sqlite3` | nunca |
+| `HOUND_PROXY_COUNT` | `0`; con Docker Compose, `1` | hay un proxy delante |
+| `HOUND_TRUST_PROXY_HTTPS` | `false` | un proxy termina HTTPS |
+| `HOUND_TRACKING_ORIGIN` | `http://127.0.0.1:8000` en desarrollo | se usan los lectores en producción |
+| `HOUND_MODEL_URL`, `HOUND_MODEL_NAME` | vacía (con Docker Compose, el Ollama de esta computadora) y `qwen3:4b` | nunca |
+| `HOUND_DEMO_PASSWORD` | ninguno | se crean los clientes de ejemplo |
 
 Con `DJANGO_DEBUG=false` el proyecto no arranca si falta alguna de las dos últimas, y rechaza claves que empiecen con `django-insecure`. `DJANGO_ENV_FILE` cambia la ruta del archivo de variables; apuntarla a un archivo que no existe hace que las pruebas ignoren el `.env` local. La base de datos es SQLite (`backend/db.sqlite3`, creada por `migrate`).
 
@@ -167,7 +221,7 @@ Con `DJANGO_DEBUG=false` el proyecto no arranca si falta alguna de las dos últi
 
 ## Diagramas
 
-Los cuatro diagramas son interactivos (archivos HTML autónomos) y se generan con [Archify](https://github.com/tt-a1i/archify). Aquí se muestran sus vistas previas; el detalle, los patrones con `archivo:línea` y cómo regenerarlos están en [`docs/diagramas/`](docs/diagramas/README.md).
+Los diagramas son interactivos (archivos HTML autónomos) y se generan con [Archify](https://github.com/tt-a1i/archify). Aquí se muestran sus vistas previas; el detalle, los patrones con `archivo:línea` y cómo regenerarlos están en [`docs/diagramas/`](docs/diagramas/README.md).
 
 **Arquitectura** ([`arquitectura.html`](docs/diagramas/arquitectura.html))
 

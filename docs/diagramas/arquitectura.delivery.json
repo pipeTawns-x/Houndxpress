@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "3618e303-566a-45f9-883d-8d8a85e9715c",
+  "receiptId": "2f5f2ea1-8c9e-4722-84eb-4d07c33c4809",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
-  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.avprMpuRYu/Houndxpress/docs/diagramas/fuentes/arquitectura.json",
-  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.avprMpuRYu/Houndxpress/docs/diagramas/arquitectura.html",
+  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/arquitectura/Houndxpress/docs/diagramas/fuentes/arquitectura.json",
+  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/arquitectura/Houndxpress/docs/diagramas/arquitectura.html",
   "specification": {
-    "sha256": "1bb4b1028355d94ccd797c0a7b0ca2f12930d738c7661b777237d4d38cfa9aa0",
-    "bytes": 37471
+    "sha256": "87cace55f9b268ab18988f674d4f73b4a1263c27490d5cac340b9e35d8754a7d",
+    "bytes": 38292
   },
   "artifact": {
-    "sha256": "fded7a3f8e290e5b2a0aecc810236058939e282896517fe2df850863879ecc92",
-    "bytes": 767733
+    "sha256": "6c3019ef488ec08693b7aa1c6afe2987ed35743dfdad0e21ed15f530ae80c9dc",
+    "bytes": 773111
   }
 }

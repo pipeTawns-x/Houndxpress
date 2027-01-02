@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "14662120-9e01-412a-b255-f60007ae3de9",
+  "receiptId": "dffb9495-c82f-47d3-a883-a3f7457cd4e5",
   "status": "current",
   "command": "deliver",
   "type": "sequence",
-  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.avprMpuRYu/Houndxpress/docs/diagramas/fuentes/secuencia-consultas.json",
-  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.avprMpuRYu/Houndxpress/docs/diagramas/secuencia-consultas.html",
+  "input": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/secuencia-consultas/Houndxpress/docs/diagramas/fuentes/secuencia-consultas.json",
+  "output": "/private/var/folders/8p/5pwwmf697fj4hxzlj0v2_jkh0000gn/T/tmp.Wdp9Z8mAGl/secuencia-consultas/Houndxpress/docs/diagramas/secuencia-consultas.html",
   "specification": {
-    "sha256": "63b7ffb83c4918e5af7652a9a60f33b1b1ba5f4aa4877337091da16ff2aacb31",
+    "sha256": "32e826537606a64bb5e8348799b29b387b66714ce65f8582ea6f02cc3600c735",
     "bytes": 40837
   },
   "artifact": {
-    "sha256": "467759c112a76f1429b27debc9c0d13ae7209bf273b172cc83f68475dd80e682",
-    "bytes": 781773
+    "sha256": "7651baffd7b1e1916c8ee8f21b98d0dc395456f809f553501d9b709dc6f78e2d",
+    "bytes": 783511
   }
 }

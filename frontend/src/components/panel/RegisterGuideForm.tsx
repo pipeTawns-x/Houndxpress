@@ -23,9 +23,11 @@ interface Draft {
   destination: string;
   recipient: string;
   serviceLevel: ServiceLevel;
+  customer: string;
+  description: string;
 }
 
-const EMPTY: Draft = { trackingNumber: "", origin: "", destination: "", recipient: "", serviceLevel: "standard" };
+const EMPTY: Draft = { trackingNumber: "", origin: "", destination: "", recipient: "", serviceLevel: "standard", customer: "", description: "" };
 const FIELD_ORDER: (keyof Draft)[] = ["trackingNumber", "origin", "destination", "recipient", "serviceLevel"];
 
 export interface RegisterGuideFormProps {
@@ -71,7 +73,14 @@ export function RegisterGuideForm({ existingNumbers, onCreate }: RegisterGuideFo
     const form = event.currentTarget;
     setCreated(null);
     setFormError(null);
-    const input: NewGuideInput = { ...draft, trackingNumber: normalizeGuideNumber(draft.trackingNumber) };
+    // Los dos campos opcionales solo se envían cuando tienen contenido.
+    const { customer, description, ...required } = draft;
+    const input: NewGuideInput = {
+      ...required,
+      trackingNumber: normalizeGuideNumber(draft.trackingNumber),
+      ...(customer.trim() ? { customer: customer.trim() } : {}),
+      ...(description.trim() ? { description: description.trim() } : {}),
+    };
     // Se valida aquí también: el repositorio HTTP envía lo que recibe, así que los campos
     // se marcan antes de la petición y no solo cuando los rechaza el repositorio de demostración.
     const invalid = validateNewGuideInput(input);
@@ -180,6 +189,29 @@ export function RegisterGuideForm({ existingNumbers, onCreate }: RegisterGuideFo
             </option>
           ))}
         </Select>
+        <TextField
+          label="Cuenta del cliente (opcional)"
+          name="customer"
+          autoComplete="off"
+          spellCheck={false}
+          hint="Usuario que podrá ver este envío."
+          value={draft.customer}
+          onChange={(event) => {
+            update("customer", event.target.value);
+          }}
+          error={errors.customer}
+        />
+        <TextField
+          label="Producto (opcional)"
+          name="description"
+          autoComplete="off"
+          maxLength={120}
+          value={draft.description}
+          onChange={(event) => {
+            update("description", event.target.value);
+          }}
+          error={errors.description}
+        />
       </div>
       <datalist id={listId}>
         {PLACE_SUGGESTIONS.map((place) => (

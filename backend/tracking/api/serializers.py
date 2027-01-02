@@ -1,5 +1,6 @@
 """Campos explícitos: los identificadores internos nunca salen por la API."""
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
@@ -16,21 +17,47 @@ class TrackingNumberField(serializers.CharField):
             raise serializers.ValidationError(exc.messages) from exc
 
 
-class CreateGuideSerializer(serializers.Serializer):
-    trackingNumber = TrackingNumberField(source="tracking_number", max_length=22)
+class GuideDataSerializer(serializers.Serializer):
+    """Los datos de la guía que escribe el personal; el alta y la corrección los comparten."""
+
     origin = serializers.CharField(max_length=100)
     destination = serializers.CharField(max_length=100)
     recipient = serializers.CharField(max_length=255)
     serviceLevel = serializers.ChoiceField(
         source="service_level",
         choices=ServiceLevel.choices,
-        default=ServiceLevel.STANDARD,
+        required=False,
     )
+    description = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    # Solo una cuenta activa que no sea del personal puede ser dueña de un pedido.
+    customer = serializers.SlugRelatedField(
+        slug_field="username",
+        queryset=get_user_model().objects.filter(
+            is_active=True, is_staff=False, is_superuser=False
+        ),
+        required=False,
+        allow_null=True,
+    )
+
+
+class CreateGuideSerializer(GuideDataSerializer):
+    trackingNumber = TrackingNumberField(source="tracking_number", max_length=22)
 
 
 class AdvanceGuideSerializer(serializers.Serializer):
     stage = serializers.ChoiceField(choices=Stage.choices)
     location = serializers.ChoiceField(choices=ALLOWED_LOCATIONS, required=False, allow_blank=True)
+
+
+class UpdateGuideSerializer(GuideDataSerializer, AdvanceGuideSerializer):
+    """Etapa, datos o ambos; se usa con ``partial=True`` porque ningún campo es obligatorio."""
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("No hay ningún campo que actualizar.")
+        if "location" in attrs and "stage" not in attrs:
+            raise serializers.ValidationError("La ubicación acompaña a una etapa.")
+        return attrs
 
 
 class PublicHistorySerializer(serializers.Serializer):
@@ -55,6 +82,8 @@ class GuideSerializer(serializers.Serializer):
     origin = serializers.CharField()
     destination = serializers.CharField()
     recipient = serializers.CharField()
+    customer = serializers.CharField(source="customer.username", default=None)
+    description = serializers.CharField()
     serviceLevel = serializers.CharField(source="service_level")
     currentStatus = serializers.CharField(source="current_stage")
     isArchived = serializers.BooleanField(source="is_archived")

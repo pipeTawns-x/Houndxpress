@@ -12,7 +12,8 @@ import type {
 } from "./types.ts";
 import { STAGE_CODES } from "./types.ts";
 
-const MAX_TEXT_LENGTH = 80;
+// Same limits as CreateGuideSerializer in the backend.
+const MAX_TEXT_LENGTH = 100;
 
 type TextField = "origin" | "destination" | "recipient";
 const DAY_MS = 24 * 60 * 60 * 1000;

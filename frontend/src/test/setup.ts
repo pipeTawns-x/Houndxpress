@@ -9,6 +9,15 @@ beforeEach(() => {
     "fetch",
     jest.fn(() => Promise.reject(new TypeError("Sin red en las pruebas"))),
   );
+  // jsdom no trae IntersectionObserver, que Motion usa para las entradas: nada llega a la pantalla.
+  stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   // jsdom no implementa desplazamiento; la aplicación lo llama al cambiar de ruta.
   scrollToMock.mockClear();
   window.scrollTo = scrollToMock as typeof window.scrollTo;

@@ -71,7 +71,8 @@ describe("rutas", () => {
     Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, value: scrollIntoView });
     try {
       const { user } = await renderApp("/");
-      await user.click(screen.getByRole("link", { name: /Espacio para crecer/ }));
+      await user.click(screen.getByRole("button", { name: "Ver detalle de Almacén" }));
+      await user.click(screen.getByRole("link", { name: "Ir a Almacén" }));
       expect(await screen.findByRole("heading", { level: 1, name: /Servicios para que tu ecommerce/ })).toBeInTheDocument();
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
       expect(scrollToMock).not.toHaveBeenCalled();
@@ -183,7 +184,7 @@ describe("inicio", () => {
     for (const name of [/Cinco etapas/, /Conectamos.*Estados Unidos/, /Tu operación/, /Detrás de cada envío/, /Tus preguntas/, /Tu negocio no termina/]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
-    expect(screen.getByRole("list", { name: "Servicios de logística" }).children).toHaveLength(4);
+    expect(screen.getByRole("list", { name: "Servicios de logística" }).children).toHaveLength(5);
     expect(screen.getByText("Tu número está en el correo de tu compra.")).toBeInTheDocument();
   });
 
