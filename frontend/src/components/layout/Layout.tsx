@@ -4,7 +4,9 @@ import { ApiHealthContext } from "../../hooks/apiHealthContext.ts";
 import { useApiHealth } from "../../hooks/useApiHealth.ts";
 import { useMediaQuery } from "../../hooks/useMediaQuery.ts";
 import { useScrollLock } from "../../hooks/useScrollLock.ts";
+import { AssistantProvider } from "../assistant/AssistantProvider.tsx";
 import { ErrorBoundary } from "./ErrorBoundary.tsx";
+import { SiteMotion } from "../motion/SiteMotion.tsx";
 import { Footer } from "./Footer.tsx";
 import { Header } from "./Header.tsx";
 
@@ -36,18 +38,31 @@ export function Layout() {
 
   return (
     <ApiHealthContext.Provider value={apiHealth}>
-      <a href="#contenido" className="skip-link">
-        Saltar al contenido
-      </a>
-      <Header menuOpen={menuOpen} onMenuToggle={toggleMenu} onMenuClose={closeMenu} />
-      <main id="contenido" tabIndex={-1} inert={menuOpen} className="site-main">
-        <ErrorBoundary key={pathname}>
-          <Suspense fallback={<PageLoading />}>
-            <Outlet />
-          </Suspense>
-        </ErrorBoundary>
-      </main>
-      <Footer inert={menuOpen} />
+      <SiteMotion>
+        <AssistantProvider>
+          <a href="#contenido" className="skip-link">
+            Saltar al contenido
+          </a>
+          <Header
+            menuOpen={menuOpen}
+            onMenuToggle={toggleMenu}
+            onMenuClose={closeMenu}
+          />
+          <main
+            id="contenido"
+            tabIndex={-1}
+            inert={menuOpen}
+            className="site-main"
+          >
+            <ErrorBoundary key={pathname}>
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
+          </main>
+          <Footer inert={menuOpen} />
+        </AssistantProvider>
+      </SiteMotion>
     </ApiHealthContext.Provider>
   );
 }

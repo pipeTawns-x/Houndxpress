@@ -23,6 +23,22 @@ h4 {
   text-wrap: balance;
 }
 
+h1,
+h2 {
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.025em;
+}
+
+// Mientras una foto carga, o si falla, el hueco se ve como una superficie tranquila.
+img[src^="/media/"] {
+  background-color: $color-navy-800;
+  color: transparent;
+}
+
+img.img-failed {
+  visibility: hidden;
+}
+
 p {
   text-wrap: pretty;
 }
