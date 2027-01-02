@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from tracking.models import Guide, Stage, StatusHistory
 
-PASSWORD_VARIABLE = "HOUND_DEMO_PASSWORD"
+PASSWORD_VARIABLE = "HOUND_DEMO_PASSWORD"  # nosec B105
 MIAMI, LAREDO, NUEVO_LAREDO = "Miami, Florida", "Laredo, Texas", "Nuevo Laredo, Tamaulipas"
 MONTERREY, MEXICO = "Monterrey, Nuevo León", "Ciudad de México"
 
